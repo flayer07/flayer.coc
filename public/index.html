@@ -1,0 +1,1456 @@
+﻿<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0D0F14">
+<title>Flayer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--f:'Inter',-apple-system,sans-serif;--r-s:10px;--r-m:14px;--r-l:20px;--ease:cubic-bezier(.2,.8,.2,1);--yellow:#F59E0B;--blue:#3B82F6;--purple:#8B5CF6;--green:#22C55E;--red:#EF4444;--nav-h:62px;--glass-bg:rgba(255,255,255,.06);--glass-border:rgba(255,255,255,.14);--glass-hi:rgba(255,255,255,.22)}
+[data-theme="dark"]{--bg:#0D0F14;--surface:#14171E;--surface-2:#1B1F28;--surface-3:#242935;--border:rgba(255,255,255,.06);--text:#E8EAF0;--text-2:#9BA3B4;--text-3:#6B7486;--yellow-soft:rgba(245,158,11,.15);--blue-soft:rgba(59,130,246,.12);--shadow:0 8px 32px rgba(0,0,0,.5);--tg:#229ED9;--tg-soft:rgba(34,158,217,.15)}
+[data-theme="light"]{--bg:#F4F5F7;--surface:#FFFFFF;--surface-2:#FAFBFC;--surface-3:#F0F2F5;--border:rgba(15,23,42,.08);--text:#111418;--text-2:#5A6273;--text-3:#9AA1B2;--yellow-soft:rgba(217,119,6,.1);--blue-soft:rgba(59,130,246,.1);--shadow:0 8px 32px rgba(15,23,42,.1);--tg:#229ED9;--tg-soft:rgba(34,158,217,.1)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100dvh;overflow:hidden}
+body{font-family:var(--f);background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;display:flex;justify-content:center}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:inherit;line-height:1.2}
+input,textarea,select{font-family:inherit;font-size:15px;color:inherit;background:var(--surface-2);border:1.5px solid transparent;border-radius:var(--r-s);padding:12px 14px;width:100%;outline:none;line-height:1.4}
+input:focus,textarea:focus,select:focus{border-color:var(--yellow);background:var(--surface)}
+textarea{resize:vertical;min-height:80px}
+img{max-width:100%;display:block}
+#app{width:100%;max-width:480px;height:100dvh;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+#screen-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;z-index:10}
+#topbar{flex-shrink:0;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--bg);z-index:50}
+#view{flex:1;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth;overscroll-behavior-y:contain;scrollbar-width:none;-ms-overflow-style:none}
+#view::-webkit-scrollbar{width:0;height:0;display:none}
+#nav{flex-shrink:0;background:var(--bg);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex;position:relative;z-index:60;border-top:1px solid var(--border)}
+
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;color:var(--text-3);font-size:10.5px;font-weight:700;position:relative;transition:color .15s}
+.tab.active{color:var(--yellow)}
+.tab.middle{padding:0}
+.tab.middle .tab-ic{background:var(--yellow);color:#111418;width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-top:-18px;box-shadow:0 6px 16px rgba(245,158,11,.35)}
+.tab .badge{position:absolute;top:2px;right:calc(50% - 20px);min-width:18px;height:18px;padding:0 5px;background:var(--red);color:#fff;font-size:10px;font-weight:800;border-radius:9px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+.tab .tab-ic{display:flex;align-items:center;justify-content:center;height:24px}
+
+.screen{padding:14px 14px 24px}
+.screen.tab-fade-in{animation:tabFadeIn .28s var(--ease)}
+@keyframes tabFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:12px;font-weight:700;font-size:14px;line-height:1.2;transition:transform .1s,opacity .15s;white-space:nowrap;user-select:none}
+.btn:active{transform:scale(.96)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn-primary{background:var(--yellow);color:#111418}
+.btn-ghost{background:var(--surface-3);color:var(--text)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-full{width:100%}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:10px}
+.ib{width:40px;height:40px;min-width:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--surface-2);color:var(--text);position:relative;flex-shrink:0}
+.ib:active{background:var(--surface-3)}
+
+.tb-home{display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:16px;color:var(--yellow);flex-shrink:0}
+.search-wrap{flex:1;position:relative;display:flex;align-items:center;min-width:0}
+.search-wrap .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-3);pointer-events:none;display:flex;line-height:0;z-index:1}
+.search-wrap input{padding:10px 40px 10px 38px;border-radius:999px;background:var(--surface-2);font-size:14px;min-width:0}
+.search-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:var(--yellow);color:#111;display:flex;align-items:center;justify-content:center;z-index:2}
+.tb-screen{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.tb-screen .title{flex:1;text-align:center;font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.spinner { display: inline-block; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: #fff; animation: spin 1s ease-in-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.live-stats{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(135deg,rgba(34,197,94,.08),rgba(59,130,246,.08));border:1px solid var(--border);border-radius:14px;margin-bottom:12px;font-size:12.5px;font-weight:600;color:var(--text-2);flex-wrap:wrap;justify-content:center}
+.live-stats b{color:var(--text);font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcard{background:var(--surface);border-radius:var(--r-m);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .1s;position:relative}
+.pcard:active{transform:scale(.97)}
+.pcard-photos{position:relative;aspect-ratio:1;background:var(--surface-3);overflow:hidden}
+.pcard-slide{width:100%;height:100%;overflow:hidden;background:var(--surface-3)}
+.pcard-slide img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.pcard-body{padding:9px 10px 11px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pcard-title{font-size:12.5px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+.pcard-price{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.pcard-price b{font-size:15px;font-weight:800}
+.pcard-seller{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-2);margin-top:auto;padding-top:4px;overflow:hidden}
+.section-title{font-size:15px;font-weight:800;margin:16px 0 10px;display:flex;align-items:center;gap:8px}
+.empty{text-align:center;padding:60px 20px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.empty .ico{width:72px;height:72px;border-radius:22px;background:var(--surface-3);color:var(--text-3);display:flex;align-items:center;justify-content:center}
+.empty h3{font-size:16px;font-weight:700}
+.empty p{font-size:13.5px;color:var(--text-2);max-width:260px}
+.empty-mini{text-align:center;padding:24px;color:var(--text-2);font-size:13px;background:var(--surface);border-radius:var(--r-m)}
+
+.hero{position:relative;aspect-ratio:16/10;background:var(--surface-3);border-radius:var(--r-l);overflow:hidden;margin-bottom:14px}
+.hero img{width:100%;height:100%;object-fit:cover}
+.prod-title{font-size:20px;font-weight:800;margin-bottom:8px;line-height:1.3}
+.prod-price{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.prod-price b{font-size:26px;font-weight:800}
+.prod-id{display:inline-flex;align-items:center;gap:6px;background:var(--surface);padding:6px 11px;border-radius:8px;font-size:12.5px;font-weight:600;margin-bottom:12px;cursor:pointer}
+.prod-id .val{font-family:monospace;font-weight:800;color:var(--yellow)}
+.data-locked{background:var(--blue-soft);border:1.5px dashed var(--blue);border-radius:var(--r-m);padding:14px;margin-bottom:14px}
+.data-locked b{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--blue);margin-bottom:6px}
+.data-locked p{font-size:12.5px;color:var(--text-2);line-height:1.5}
+.safety{display:flex;gap:12px;align-items:flex-start;padding:14px;background:var(--blue-soft);border-radius:var(--r-m);margin-bottom:14px}
+.safety .ico{color:var(--blue);flex-shrink:0}
+.safety b{display:block;font-size:13.5px;font-weight:700;margin-bottom:3px}
+.safety span{font-size:12.5px;color:var(--text-2);display:block;line-height:1.5}
+.seller-card{background:var(--surface);border-radius:var(--r-m);padding:14px;margin-bottom:14px;cursor:pointer}
+.seller-card .head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.seller-card .ava{width:46px;height:46px;border-radius:14px;background:var(--surface-3);color:var(--text-2);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.seller-card .ava img{width:100%;height:100%;object-fit:cover}
+.seller-card h4{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:5px}
+.seller-card .sub{font-size:12px;color:var(--text-2);margin-top:2px}
+.seller-card .chev{margin-left:auto;color:var(--text-3)}
+.desc{background:var(--surface);border-radius:var(--r-m);padding:14px;font-size:13.5px;color:var(--text-2);line-height:1.55;margin-bottom:14px}
+.desc b{color:var(--text);display:block;margin-bottom:8px;font-size:14px}
+.cta-fixed{position:fixed;bottom:calc(var(--nav-h) + 6px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:452px;background:var(--surface);border-radius:var(--r-l);padding:12px;box-shadow:var(--shadow);display:flex;gap:8px;align-items:center;z-index:55}
+.cta-fixed .price{flex:1;min-width:0}
+.cta-fixed .price b{font-size:18px;font-weight:800;display:block}
+.cta-fixed .price span{font-size:11px;color:var(--text-2)}
+.cta-fixed .fav{width:44px;height:44px;border-radius:12px;background:var(--surface-3);color:var(--text-2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+.chat-list{display:flex;flex-direction:column;gap:2px}
+.chat-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;cursor:pointer;transition:background .2s}
+.chat-row:active{background:var(--surface-2)}
+.chat-ava{width:52px;height:52px;border-radius:50%;background:var(--surface-3);overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:800;font-size:20px;color:var(--yellow)}
+.chat-ava img{width:100%;height:100%;object-fit:cover}
+.chat-body{flex:1;min-width:0}
+.chat-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.chat-name{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-time{font-size:11.5px;color:var(--text-3);flex-shrink:0;margin-left:8px}
+.chat-preview{font-size:13.5px;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.chat-header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);position:sticky;top:0;z-index:10;border-bottom:1px solid var(--border)}
+.chat-header-ava{width:36px;height:36px;border-radius:50%;background:var(--surface-3);overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--yellow);flex-shrink:0}
+.chat-header-ava img{width:100%;height:100%;object-fit:cover}
+.chat-header-info{flex:1;min-width:0}
+.chat-header-name{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:6px}
+.chat-header-login{font-size:12px;color:var(--text-2)}
+.chat-header-actions{display:flex;gap:6px;margin-left:auto}
+
+.messages{display:flex;flex-direction:column;gap:8px;padding:6px 14px 16px;min-height:200px}
+.msg-sys{text-align:center;font-size:11.5px;color:var(--text-2);background:var(--surface-3);padding:7px 12px;border-radius:10px;margin:4px auto;max-width:90%;font-style:italic}
+.msg-bubble{max-width:80%;padding:8px 12px;border-radius:16px;font-size:14px;position:relative;display:flex;flex-direction:column;gap:2px}
+.msg-bubble.me{align-self:flex-end;background:var(--yellow);color:#111418;border-bottom-right-radius:4px}
+.msg-bubble.them{align-self:flex-start;background:var(--surface);color:var(--text);border-bottom-left-radius:4px}
+.msg-meta{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:10px;margin-top:2px}
+.msg-bubble.me .msg-meta{color:rgba(0,0,0,0.5)}
+.msg-bubble.them .msg-meta{color:var(--text-3)}
+.msg-check{width:14px;height:14px;display:flex;align-items:center;justify-content:center}
+
+.chat-input-wrap{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--bg);padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);z-index:50}
+.chat-input-box{display:flex;gap:8px;align-items:center;background:var(--surface-2);border-radius:24px;padding:4px 6px}
+.chat-input-box input{border:none;background:transparent;padding:10px 8px;flex:1;font-size:15px;min-width:0}
+.chat-input-box .send-btn{width:36px;height:36px;border-radius:50%;background:var(--yellow);color:#111;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+.profile-seller-hero{background:linear-gradient(180deg,rgba(245,158,11,0.08) 0%,var(--bg) 100%);border-radius:20px;padding:24px 20px;display:flex;flex-direction:column;align-items:center;margin-bottom:20px;border:1px solid rgba(245,158,11,0.1);position:relative}
+.profile-seller-ava{width:80px;height:80px;border-radius:50%;border:3px solid var(--yellow);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:var(--yellow);margin-bottom:12px;overflow:hidden}
+.profile-seller-ava img{width:100%;height:100%;object-fit:cover}
+.profile-seller-name{font-size:20px;font-weight:800;margin-bottom:4px}
+.profile-seller-login{font-size:13px;color:var(--text-2);margin-bottom:16px}
+.profile-seller-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%;background:rgba(255,255,255,0.03);border-radius:16px;padding:12px;text-align:center}
+.profile-seller-stats b{display:block;font-size:18px;font-weight:800}
+.profile-seller-stats span{font-size:10px;color:var(--text-3);text-transform:uppercase;font-weight:700}
+
+.profile-head{display:flex;gap:14px;align-items:center;padding:16px;background:var(--surface);border-radius:var(--r-l);margin-bottom:14px}
+.profile-head .ava{width:64px;height:64px;border-radius:20px;background:var(--yellow-soft);color:var(--yellow);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;font-size:24px;font-weight:800}
+.profile-head .ava img{width:100%;height:100%;object-fit:cover}
+.profile-head h2{font-size:18px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.profile-head .sub{font-size:12.5px;color:var(--text-2);margin-top:3px}
+.profile-head .edit-btn{width:36px;height:36px;border-radius:12px;background:var(--surface-3);color:var(--text);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+.wallet-card{padding:18px;color:var(--text);margin-bottom:12px;background:radial-gradient(circle at 100% 0%,rgba(245,158,11,.18),transparent 50%),radial-gradient(circle at 0% 100%,rgba(59,130,246,.12),transparent 50%),var(--glass-bg);border:1px solid var(--glass-border);border-radius:22px}
+.wallet-card .lbl{font-size:11.5px;font-weight:700;opacity:.7;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.wallet-card .val{font-size:32px;font-weight:800;margin-bottom:4px;line-height:1}
+.wallet-card .frozen{font-size:12px;color:var(--text-2);margin-bottom:14px;display:flex;align-items:center;gap:5px}
+.wallet-card .actions{display:flex;gap:8px;position:relative;z-index:1;flex-wrap:wrap}
+.wallet-card .actions button{flex:1;min-width:calc(50% - 4px);padding:11px 8px;border-radius:12px;background:rgba(255,255,255,.1);color:var(--text);font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--glass-border)}
+.tg-card{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--surface);border-radius:14px;margin-bottom:8px;cursor:pointer;border:1px solid var(--border)}
+.tg-card:active{background:var(--surface-2)}
+.tg-card .tg-ico{width:44px;height:44px;border-radius:12px;background:var(--tg-soft);color:var(--tg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tg-card .tx{flex:1;min-width:0}
+.tg-card .tx b{display:block;font-size:13.5px;font-weight:700}
+.tg-card .tx span{display:block;font-size:11.5px;color:var(--text-2);margin-top:2px}
+.tg-card .chev{color:var(--text-3);flex-shrink:0}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.stat-item{padding:12px 6px;text-align:center;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:14px}
+.stat-item b{display:block;font-size:16px;font-weight:800;margin-bottom:2px}
+.stat-item span{font-size:9.5px;color:var(--text-3);text-transform:uppercase;font-weight:700}
+
+.tabs{display:flex;background:var(--surface-3);border-radius:12px;padding:4px;margin-bottom:16px;gap:2px}
+.tabs .tab-item{flex:1;padding:10px;font-size:13px;font-weight:700;color:var(--text-2);border-radius:9px;background:none;border:none;cursor:pointer}
+.tabs .tab-item.on{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+
+.admin-hero{background:linear-gradient(135deg,rgba(139,92,246,.15),rgba(59,130,246,.1));border-radius:var(--r-l);padding:18px;margin-bottom:14px;border:1px solid rgba(139,92,246,.3)}
+.admin-hero h2{font-size:18px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px;color:var(--purple)}
+.admin-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.admin-stat{background:var(--surface);border-radius:14px;padding:16px;border:1px solid var(--border)}
+.admin-stat b{display:block;font-size:24px;font-weight:800;margin-bottom:2px}
+.admin-stat span{font-size:10.5px;color:var(--text-3);text-transform:uppercase;font-weight:700}
+.admin-menu{display:flex;flex-direction:column;gap:10px}
+.admin-menu-item{display:flex;align-items:center;gap:14px;padding:16px;background:var(--surface);border-radius:14px;cursor:pointer;border:1px solid var(--border)}
+.admin-menu-item .ico{width:44px;height:44px;border-radius:12px;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.admin-menu-item .info{flex:1;min-width:0;font-weight:700;font-size:15px}
+.admin-menu-item .val{font-size:16px;font-weight:800;color:var(--purple)}
+.admin-action-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.admin-action{padding:14px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:12.5px;font-weight:700;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px}
+.admin-action.danger{border-color:rgba(239,68,68,.3);color:var(--red)}
+.admin-action.success{border-color:rgba(34,197,94,.3);color:var(--green)}
+.admin-action.warn{border-color:rgba(245,158,11,.3);color:var(--yellow)}
+.admin-action.info{border-color:rgba(59,130,246,.3);color:var(--blue)}
+
+#modal{position:fixed;inset:0;z-index:200;pointer-events:none}
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s;pointer-events:auto}
+.overlay.show{opacity:1}
+.sheet{width:100%;max-width:480px;background:var(--surface);border-radius:24px 24px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;transform:translateY(100%);transition:transform .3s var(--ease);position:relative}
+.overlay.show .sheet{transform:none}
+.sheet .handle{width:36px;height:4px;border-radius:2px;background:var(--surface-3);margin:0 auto 14px}
+.sheet .close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:var(--surface-3);color:var(--text-2);display:flex;align-items:center;justify-content:center;font-size:15px;z-index:2}
+.sheet h3{font-size:18px;font-weight:800;margin-bottom:12px;padding-right:40px;display:flex;align-items:center;gap:8px}
+
+.option-item{display:flex;align-items:center;justify-content:space-between;padding:16px 14px;cursor:pointer;border-bottom:1px solid var(--border);transition:background 0.2s}
+.option-item:active{background:var(--surface)}
+.option-item .left{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.option-item .emj{width:44px;height:44px;border-radius:12px;background:var(--surface-3);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0}
+.option-item .tx b{display:block;font-size:14.5px;font-weight:700}
+.option-item .tx span{display:block;font-size:12.5px;color:var(--text-2);margin-top:1px}
+.radio-ic{width:22px;height:22px;border-radius:50%;border:2px solid var(--text-3);display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+.radio-ic.on{border-color:var(--yellow)}
+.radio-ic.on::after{content:'';width:12px;height:12px;border-radius:50%;background:var(--yellow)}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.photo-item{aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative;background:var(--surface-3)}
+.photo-item img{width:100%;height:100%;object-fit:cover}
+.photo-item .rm{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;cursor:pointer}
+.upload-box{border:2px dashed var(--surface-3);border-radius:var(--r-l);padding:40px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--yellow);cursor:pointer;margin:14px 0}
+.upload-box .txt{font-weight:700;font-size:15px;color:var(--text)}
+.check-row{display:flex;align-items:center;gap:10px;padding:14px;background:var(--surface);border-radius:12px;cursor:pointer;margin-bottom:12px;font-size:13px;line-height:1.4}
+.check-row input{width:20px;height:20px;flex-shrink:0;accent-color:var(--yellow)}
+.warn-block{background:var(--blue-soft);color:var(--blue);border-radius:10px;padding:12px 14px;font-size:12.5px;display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.warn-block b{display:block;margin-bottom:2px;color:var(--blue)}
+.field label{display:block;font-size:11px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:400;display:flex;flex-direction:column;gap:8px;width:calc(100% - 24px);max-width:420px;pointer-events:none;margin-top:env(safe-area-inset-top);max-height:50vh;overflow:hidden}
+.toast{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.06));backdrop-filter:blur(40px);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 40px rgba(0,0,0,.35);color:#fff;border-radius:20px;padding:10px 14px;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:10px;opacity:0;transform:translateY(-16px) scale(.96);transition:all .3s var(--ease);pointer-events:auto}
+.toast.show{opacity:1;transform:translateY(0) scale(1)}
+.toast .ico{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px}
+.toast.success .ico{background:rgba(34,197,94,.25);color:#4ADE80}
+.toast.error .ico{background:rgba(239,68,68,.25);color:#F87171}
+.toast.info .ico{background:rgba(59,130,246,.25);color:#60A5FA}
+
+.auth-wrap{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:24px 20px;background:var(--bg);position:relative;overflow-y:auto}
+.auth-logo{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:32px}
+.auth-logo .shield{width:72px;height:72px;border-radius:22px;background:var(--yellow-soft);color:var(--yellow);display:flex;align-items:center;justify-content:center}
+.auth-logo h1{font-size:28px;font-weight:800;color:var(--yellow)}
+.auth-tabs{display:flex;background:var(--surface-3);border-radius:12px;padding:4px;margin-bottom:20px;gap:2px}
+.auth-tabs button{flex:1;padding:10px;font-size:13px;font-weight:700;color:var(--text-2);border-radius:9px;background:none;border:none;cursor:pointer}
+.auth-tabs button.on{background:var(--surface);color:var(--text)}
+.auth-form{display:flex;flex-direction:column;gap:12px}
+.auth-form .err{font-size:12px;color:var(--red);min-height:16px;text-align:center}
+
+.bank-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.bank-item{padding:16px 12px;border-radius:16px;background:var(--surface-3);text-align:center;font-size:14px;font-weight:700;border:2px solid transparent;cursor:pointer;display:flex;align-items:center;gap:10px;justify-content:flex-start;transition:all 0.2s}
+.bank-item.on{border-color:var(--yellow);background:var(--yellow-soft)}
+.bank-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex-shrink:0}
+.amount-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.amount-btn{padding:16px;border-radius:12px;background:var(--surface-3);font-weight:700;font-size:15px;border:2px solid transparent;text-align:center;cursor:pointer;transition:all 0.2s}
+.amount-btn.on{border-color:var(--yellow);background:var(--yellow-soft);color:var(--yellow)}
+.card-number{background:var(--yellow-soft);border:1.5px solid var(--yellow);border-radius:12px;padding:14px;text-align:center;font-family:monospace;font-size:18px;font-weight:800;color:var(--yellow);letter-spacing:1px;margin:12px 0}
+.safety-tab{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none}
+.safety-tab button{flex-shrink:0;padding:9px 14px;border-radius:999px;background:var(--surface-3);font-size:12.5px;font-weight:700;color:var(--text-2)}
+.safety-tab button.on{background:var(--yellow);color:#111418}
+.step-block{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.step-block:last-child{border:none}
+.step-block .num{width:28px;height:28px;border-radius:50%;background:var(--yellow);color:#111418;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-block .txt{flex:1;font-size:13px;line-height:1.55}
+.step-block .txt b{display:block;margin-bottom:2px;font-size:13.5px}
+.step-block .txt span{color:var(--text-2)}
+.guarantee-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(34,197,94,.15),rgba(59,130,246,.1));border:1px solid rgba(34,197,94,.3);color:var(--green);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:12px}
+/* ================= РќРћР’Р«Р™ РЎРўРР›Р¬ Р§РђРўРђ ================= */
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--bg);
+}
+
+.chat-header-new {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding-top: calc(10px + env(safe-area-inset-top));
+}
+
+.chat-header-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--yellow);
+}
+
+.chat-header-info { flex: 1; min-width: 0; }
+.chat-header-name { font-size: 15px; font-weight: 700; }
+.chat-header-status { font-size: 12px; color: var(--green); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+.chat-header-status::before { content: 'в—Џ'; font-size: 10px; }
+
+.chat-header-btn {
+  background: var(--surface-3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.chat-header-btn:active { background: var(--border); }
+
+.chat-messages-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 13px 100px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.msg-date { text-align: center; font-size: 11px; color: var(--text-3); margin: 10px 0; font-weight: 600; }
+
+.msg-row { max-width: 85%; display: flex; flex-direction: column; gap: 4px; animation: msgAppear .25s ease; }
+@keyframes msgAppear { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.msg-row.left { align-self: flex-start; }
+.msg-row.right { align-self: flex-end; }
+
+.msg-bubble-new {
+  padding: 12px 15px;
+  border-radius: 16px 16px 16px 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.msg-row.right .msg-bubble-new {
+  background: var(--yellow);
+  color: #111;
+  border-radius: 16px 16px 4px 16px;
+  border: none;
+}
+
+.msg-time-new {
+  font-size: 10px;
+  color: var(--text-3);
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.msg-row.right .msg-time-new { color: rgba(0, 0, 0, 0.5); }
+
+.msg-check { color: #111; font-weight: 900; letter-spacing: -2px; padding-right: 3px; }
+
+.chat-bottom-bar {
+  padding: 12px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  z-index: 50;
+}
+
+.chat-input-box-new {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 6px 12px;
+}
+
+.chat-input-box-new input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  padding: 10px 0;
+  font-size: 14px;
+}
+
+.chat-attach-icon {
+  font-size: 20px;
+  color: var(--yellow);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.chat-send-btn {
+  width: 40px;
+  height: 40px;
+  background: var(--yellow);
+  border: none;
+  color: #111;
+  border-radius: 12px;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* РџР»Р°С€РєР° РґРµР№СЃС‚РІРёСЏ РЅР°Рґ РІРІРѕРґРѕРј (РџРµСЂРµРґР°С‚СЊ С‚РѕРІР°СЂ) */
+.chat-action-sticky {
+  padding: 0 12px 12px 12px;
+  background: var(--surface);
+  position: fixed;
+  bottom: calc(68px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  z-index: 49;
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="screen-wrap">
+    <header id="topbar"></header>
+    <main id="view"></main>
+  </div>
+  <nav id="nav"></nav>
+</div>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const I={
+home:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+plus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+chat:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+user:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+search:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+shield:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>',
+shieldBig:'<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>',
+star:'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+checkC:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+alert:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+info:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+chatEmpty:'<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+shop:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1-4h16l1 4"/><path d="M3 9v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg>',
+wallet:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>',
+logout:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+pack:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+send:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+scale:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="5 6 3 10 7 10 5 6"/><polyline points="19 6 17 10 21 10 19 6"/><path d="M3 10a3 3 0 0 0 6 0"/><path d="M15 10a3 3 0 0 0 6 0"/></svg>',
+lock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+copy:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+users:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+set:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+moon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+img:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+bell:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+eye:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+edit:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+key:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.5 12.5L21 2"/><path d="M18 5l3 3"/><path d="M15 8l3 3"/></svg>',
+tg:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>',
+tag:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/><circle cx="15" cy="15" r="1"/></svg>',
+chev:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>',
+check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>',
+checkDouble:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="18 7 9 17 4 12"/><polyline points="22 7 13 17 11 15"/></svg>'
+};
+
+const API_URL='/api';
+let currentUser=null;
+let globalProducts=[];
+let globalChats=[];
+let globalOrders=[];
+let adminUsers=[];
+let adminProducts=[];
+let adminWd=[];
+let adminTopups=[];
+let adminDisputesList=[];
+let adminDashboard={users:0,disputes:0,topups:0,withdrawals:0};
+
+let STORE={ui:{theme:'dark',search:'',settingsOpen:{}},favorites:JSON.parse(localStorage.getItem('flayer_favs')||'[]')};
+const _runtime={safetyTab:'about',wdStep:1,wdAmount:0,wdBank:''};
+
+function getToken(){return localStorage.getItem('flayer_token')}
+function getAccounts() { return JSON.parse(localStorage.getItem('flayer_accounts') || '[]'); }
+function saveAccount(user, token) {
+    let accs = getAccounts();
+    if (!accs.find(a => a.user.id === user.id)) {
+        accs.push({ user, token });
+        localStorage.setItem('flayer_accounts', JSON.stringify(accs));
+    }
+}
+function switchAccount(userId) {
+    let acc = getAccounts().find(a => a.user.id === userId);
+    if (acc) {
+        localStorage.setItem('flayer_token', acc.token);
+        currentUser = acc.user;
+        syncData().then(() => { closeModal(); render(); toast('Аккаунт переключен', 'success'); });
+    }
+}
+function openAddAccount() {
+    if(currentUser && !getAccounts().find(a=>a.user.id===currentUser.id)) saveAccount(currentUser, getToken());
+    logout();
+}
+
+async function apiRequest(endpoint,method='GET',body=null){
+  const headers={'Content-Type':'application/json'};
+  const token=getToken();
+  if(token)headers['Authorization']='Bearer '+token;
+  const res=await fetch(API_URL+endpoint,{method,headers,body:body?JSON.stringify(body):null});
+  const data=await res.json();
+  if(!res.ok)throw new Error(data.error||'Ошибка');
+  return data;
+}
+
+async function syncData(){
+  try{
+    try{globalProducts=await(await fetch(API_URL+'/products')).json()}catch(e){}
+    if(currentUser){
+      try{const r=await apiRequest('/auth/me');if(r&&r.user){currentUser=r.user; saveAccount(currentUser, getToken());}}catch(e){}
+      if(currentUser){
+        try{globalChats=await apiRequest('/chats')}catch(e){globalChats=[]}
+        try{globalOrders=await apiRequest('/orders')}catch(e){globalOrders=[]}
+        if(currentUser.role==='admin'){
+          try{adminDashboard=await apiRequest('/admin/dashboard')}catch(e){}
+          try{adminUsers=await apiRequest('/admin/users')}catch(e){adminUsers=[]}
+          try{adminProducts=await apiRequest('/admin/products')}catch(e){adminProducts=[]}
+          try{adminWd=await apiRequest('/admin/withdrawals')}catch(e){adminWd=[]}
+          try{adminTopups=await apiRequest('/admin/topups')}catch(e){adminTopups=[]}
+          try{adminDisputesList=await apiRequest('/admin/disputes')}catch(e){adminDisputesList=[]}
+        }
+      }
+    }
+  }catch(e){console.error('Sync',e)}
+}
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>new Intl.NumberFormat('ru-RU').format(Math.round(n||0))+' в‚Ѕ';
+const tAgo=t=>{const m=Math.floor((Date.now()-t)/60000);if(m<1)return'С‚РѕР»СЊРєРѕ С‡С‚Рѕ';if(m<60)return m+' РјРёРЅ';const h=Math.floor(m/60);if(h<24)return h+' С‡';return new Date(t).toLocaleDateString()};
+
+function toast(msg,type){
+  const el=document.createElement('div');
+  el.className='toast toast-'+(type||'info');
+  const ico=type==='success'?I.checkC:type==='error'?I.alert:I.info;
+  el.innerHTML='<div class="ico">'+ico+'</div><div>'+esc(msg)+'</div>';
+  document.getElementById('toast').appendChild(el);
+  requestAnimationFrame(()=>el.classList.add('show'));
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),350)},2600);
+}
+function openModal(html){
+  const m=document.getElementById('modal');
+  m.innerHTML='<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="sheet"><div class="handle"></div><button class="close" onclick="closeModal()">'+I.x+'</button>'+html+'</div></div>';
+  requestAnimationFrame(()=>m.querySelector('.overlay').classList.add('show'));
+}
+function closeModal(){
+  const ov=document.querySelector('#modal .overlay');
+  if(ov){ov.classList.remove('show');setTimeout(()=>document.getElementById('modal').innerHTML='',300)}
+}
+let navStack=[];
+function go(path,opts){
+  opts=opts||{};const target='#/'+path;const cur=location.hash;
+  if(target===cur){render();return}
+  if(opts.replace){history.replaceState(null,'',target);render()}
+  else{navStack.push(cur||'#/home');location.hash=target}
+}
+function goBack(){if(navStack.length){navStack.pop();history.back()}else go('home',{replace:true})}
+function getRoute(){const h=location.hash.replace(/^#\/?/,'')||'home';const p=h.split('/');return{path:p[0],params:p.slice(1)}}
+function applyTheme(){document.documentElement.setAttribute('data-theme',STORE.ui.theme==='light'?'light':'dark')}
+
+function render(){
+  applyTheme();
+  if(!currentUser){renderAuth();return}
+  const r=getRoute();
+  renderTopbar(r);
+  renderView(r);
+  renderNav(r);
+}
+function renderAuth(){
+  document.getElementById('topbar').innerHTML='';
+  document.getElementById('nav').innerHTML='';
+  document.getElementById('view').innerHTML=authScreen();
+}
+
+function renderTopbar(r){
+  const tb=document.getElementById('topbar');
+  if(r.path==='sell'||r.path==='chat'||r.path==='admin'){tb.innerHTML='';return}
+  if(r.path==='home'){
+    tb.innerHTML='<div class="tb-home"><div class="brand">'+I.shield+'<span>Flayer</span></div><div class="search-wrap"><span class="ico">'+I.search+'</span><input id="search-input" placeholder="РџРѕРёСЃРє: @Р»РѕРіРёРЅ РёР»Рё #ID" value="'+esc(STORE.ui.search)+'" onkeydown="if(event.key===\'Enter\')manualSearch()"><button class="search-btn" id="search-btn" onclick="manualSearch()">'+I.search+'</button></div><button class="ib" onclick="toast(\'РЎРєРѕСЂРѕ\',\'info\')">'+I.bell+'</button></div>';
+    return;
+  }
+  let title='Flayer';
+  if(r.path==='settings')title='РќР°СЃС‚СЂРѕР№РєРё';
+  if(r.path==='seller')title='РџСЂРѕС„РёР»СЊ РїСЂРѕРґР°РІС†Р°';
+  if(r.path==='order')title='Р”РµС‚Р°Р»Рё Р·Р°РєР°Р·Р°';
+  if(r.path==='editprofile')title='Р РµРґР°РєС‚РёСЂРѕРІР°С‚СЊ РїСЂРѕС„РёР»СЊ';
+  
+  if(r.path==='profile'){
+    tb.innerHTML='<div class="tb-screen"><button class="ib" onclick="goBack()">'+I.back+'</button><div class="title">РџСЂРѕС„РёР»СЊ</div><button class="ib" onclick="go(\'settings\')">'+I.set+'</button></div>';
+  }else{
+    tb.innerHTML='<div class="tb-screen"><button class="ib" onclick="goBack()">'+I.back+'</button><div class="title">'+title+'</div><div style="width:40px"></div></div>';
+  }
+}
+
+async function renderView(r){
+  const v=document.getElementById('view');
+  v.innerHTML='<div class="screen" style="display:flex;align-items:center;justify-content:center;height:60vh;"><div class="spinner" style="width:40px;height:40px;border-width:4px;"></div></div>';
+  try{
+    let html=await screenForRoute(r);
+    v.innerHTML='<div class="screen tab-fade-in">'+html+'</div>';
+    v.scrollTop=0;
+  }catch(e){
+    console.error(e);
+    v.innerHTML='<div class="empty"><h3>Ошибка</h3><p>'+(e.message||'РџСЂРѕРІРµСЂСЊС‚Рµ СЃРѕРµРґРёРЅРµРЅРёРµ')+'</p><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="location.reload()">РћР±РЅРѕРІРёС‚СЊ</button></div>';
+  }
+}
+
+function renderNav(r){
+  const nav=document.getElementById('nav');
+  if(r.path==='chat'||r.path==='sell'||r.path==='admin'){nav.innerHTML='';return}
+  nav.innerHTML=
+  '<button class="tab '+(r.path==='home'?'active':'')+'" onclick="go(\'home\')"><div class="tab-ic">'+I.home+'</div><span>Р“Р»Р°РІРЅР°СЏ</span></button>'+
+  '<button class="tab" onclick="openSafetyModal()"><div class="tab-ic">'+I.lock+'</div><span>Р‘РµР·РѕРїР°СЃРЅРѕСЃС‚СЊ</span></button>'+
+  '<button class="tab middle '+(r.path==='sell'?'active':'')+'" onclick="go(\'sell\')"><div class="tab-ic">'+I.plus+'</div><span style="margin-top:4px">РџСЂРѕРґР°С‚СЊ</span></button>'+
+  '<button class="tab '+(r.path==='chats'?'active':'')+'" onclick="go(\'chats\')"><div class="tab-ic">'+I.chat+'</div>'+(globalChats.length?'<span class="badge">'+globalChats.length+'</span>':'')+'<span>Р§Р°С‚С‹</span></button>'+
+  '<button class="tab '+(r.path==='profile'?'active':'')+'" onclick="go(\'profile\')"><div class="tab-ic">'+I.user+'</div><span>РџСЂРѕС„РёР»СЊ</span></button>';
+}
+
+let authTab='login';
+function authScreen(){
+  // Сохранённые аккаунты
+  const saved = getAccounts();
+  let savedHtml = '';
+  if(saved.length > 0) {
+    savedHtml = '<div style="margin-bottom:20px"><div style="font-size:12px;color:var(--text-2);margin-bottom:8px;text-align:center">Сохранённые аккаунты</div>' + 
+      saved.map(a => `<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="switchAccount('${a.user.id}')">
+        <div style="width:40px;height:40px;border-radius:50%;background:var(--yellow);color:#111;display:flex;align-items:center;justify-content:center;font-weight:800">${esc(a.user.name[0])}</div>
+        <div style="flex:1"><b>${esc(a.user.name)}</b><div style="font-size:12px;color:var(--text-2)">@${esc(a.user.login)}</div></div>
+        <div style="color:var(--yellow)">${I.chev}</div>
+      </div>`).join('') + '</div>';
+  }
+
+  const tabs='<div class="auth-tabs"><button class="'+(authTab==='login'?'on':'')+'" onclick="authTab=\'login\';render()">Вход</button><button class="'+(authTab==='register'?'on':'')+'" onclick="authTab=\'register\';render()">Регистрация</button></div>';
+
+  let form='';
+  if(authTab==='login'){
+    form='<form id="auth-form-login" onsubmit="doLogin(event);return false;"><div style="margin-bottom:10px">Логин</div><input id="a-log" type="text" placeholder="Ваш логин" required autofocus><div style="margin-bottom:10px">Пароль</div><input id="a-pwd" type="password" placeholder="Ваш пароль" required><div id="a-err" style="color:var(--red);font-size:12px;margin-bottom:10px;min-height:16px"></div><button class="btn btn-primary btn-full" type="submit">Войти</button><p style="margin-top:10px;font-size:12px;color:var(--text-3)">Нет аккаунта? <span style="color:var(--yellow);cursor:pointer" onclick="authTab=\'register\';render()">Зарегистрироваться</span></p></form>';
+  } else {
+    form='<form id="auth-form-register" onsubmit="doRegister(event);return false;"><div style="margin-bottom:10px">Логин</div><input id="a-log" type="text" placeholder="Придумайте логин" required autofocus><div style="margin-bottom:10px">Имя</div><input id="a-name" type="text" placeholder="Ваше имя или ник" required><div style="margin-bottom:10px">Пароль</div><input id="a-pwd" type="password" placeholder="Придумайте пароль" required><div style="margin-bottom:10px">Повторите пароль</div><input id="a-pwd2" type="password" placeholder="Ещё раз пароль" required><div id="a-err" style="color:var(--red);font-size:12px;margin-bottom:10px;min-height:16px"></div><button class="btn btn-primary btn-full" type="submit">Создать аккаунт</button><p style="margin-top:10px;font-size:12px;color:var(--text-3)">Есть аккаунт? <span style="color:var(--yellow);cursor:pointer" onclick="authTab=\'login\';render()">Войти</span></p></form>';
+  }
+
+  return '<div class="auth-wrap"><div class="auth-logo"><div class="shield">'+I.shieldBig+'</div><h1>Flayer</h1></div>'+savedHtml+tabs+form+'</div>';
+}
+async function doLogin(e){
+  const b=e.target;const l=document.getElementById('a-log').value.trim();const p=document.getElementById('a-pwd').value;const p2=(document.getElementById('a-pwd2')||{}).value||'';const err=document.getElementById('a-err');
+  if(!l||!p)return;
+  b.innerHTML='<div class="spinner"></div>';b.disabled=true;
+  try{const r=await apiRequest('/auth/login','POST',{login:l,password:p,pwd2:p2});localStorage.setItem('flayer_token',r.token);currentUser=r.user;saveAccount(currentUser, r.token);await syncData();location.hash=r.user.role==='admin'?'#/admin':'#/home';render()}
+  catch(ex){err.innerText=ex.message;b.innerText='Войти';b.disabled=false}
+}
+
+async function doRegister(e){
+  const b=e.target;const l=document.getElementById('a-log').value.trim();const n=document.getElementById('a-name').value.trim();const p=document.getElementById('a-pwd').value;const p2=document.getElementById('a-pwd2').value;const err=document.getElementById('a-err');
+  if(p!==p2){err.innerText='Пароли не совпадают';return}
+  b.innerHTML='<div class="spinner"></div>';b.disabled=true;
+  try{const r=await apiRequest('/auth/register','POST',{login:l,name:n,password:p});localStorage.setItem('flayer_token',r.token);currentUser=r.user;saveAccount(currentUser, r.token);await syncData();location.hash='#/home';render()}
+  catch(ex){err.innerText=ex.message;b.innerText='Создать аккаунт';b.disabled=false}
+}
+function logout(){
+  // Выход из аккаунта (токен и аккаунты в localStorage не удаляются!)
+  localStorage.removeItem('flayer_token');
+  currentUser=null;
+  location.hash='#/';
+  render();
+}
+function homeScreen(){
+  const q=STORE.ui.search.toLowerCase();
+  let myProds=globalProducts.filter(p=>p.seller_id===currentUser.id);
+  let flyerProds=globalProducts.filter(p=>p.seller_id==='flyer_id'||p.seller_id==='flyer');
+  if(q){myProds=myProds.filter(p=>p.title.toLowerCase().includes(q)||String(p.code).includes(q));flyerProds=flyerProds.filter(p=>p.title.toLowerCase().includes(q)||String(p.code).includes(q))}
+  let h='<div class="live-stats"><span>📦 <b>1320</b> товаров</span><span><b>34700+</b> покупок</span></div>';
+  if(myProds.length){h+='<div class="section-title">'+I.tag+'<span>Мои товары</span></div><div class="grid">'+myProds.map(productCard).join('')+'</div>'}
+  h+='<div class="section-title">'+I.shop+'<span>Flyer Shop</span></div>';
+  if(flyerProds.length)h+='<div class="grid">'+flyerProds.map(productCard).join('')+'</div>';
+  else h+='<div class="empty-mini">Нет товаров</div>';
+  return h;
+}
+function productCard(p){
+  const img=p.image||'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="%23242935" width="100" height="100"/><circle cx="50" cy="45" r="15" fill="%233A4050"/></svg>';
+  const idBadge = p.code ? '<div style="position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,0.7);color:#fff;font-size:11px;font-weight:700;padding:3px 6px;border-radius:6px;backdrop-filter:blur(4px)">#'+p.code+'</div>' : '';
+  return '<div class="pcard" onclick="go(\'product/'+p.id+'\')"><div class="pcard-photos"><div class="pcard-slide"><img src="'+img+'"></div>'+idBadge+'</div><div class="pcard-body"><div class="pcard-title">'+esc(p.title)+'</div><div class="pcard-price"><b>'+fmt(p.price)+'</b></div><div class="pcard-seller"><span>'+(p.seller_id==='flyer_id'?'Flyer':esc(p.seller_name||'Продавец'))+'</span></div></div></div>';
+}
+async function manualSearch(){
+  const input = document.getElementById('search-input');
+  const btn = document.getElementById('search-btn');
+  const val = input.value.trim();
+  if(!val) return;
+  btn.innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px;border-top-color:#111;margin:0"></div>';
+  btn.disabled = true;
+  try {
+    if(/^\d{6}$/.test(val)||/^#\d{6}$/.test(val)){
+      const code=val.replace('#','');
+      const p=await apiRequest('/products/code/'+code);
+      if(p){ go('product/'+p.id); input.value=''; STORE.ui.search=''; }
+    }else if(val.startsWith('@')){
+      const login=val.slice(1);
+      const u=await apiRequest('/auth/find/'+login);
+      if(u){ go('seller/'+u.id); input.value=''; STORE.ui.search=''; }
+    }else{ STORE.ui.search=val; renderView(getRoute()); }
+  } catch(e) { toast(e.message || 'РќРµ РЅР°Р№РґРµРЅРѕ', 'error'); } 
+  finally { btn.innerHTML = I.search; btn.disabled = false; }
+}
+async function sellerScreen(id){
+  if(!id)return '<div class="empty"><h3>Ошибка</h3></div>';
+  try{
+    const data=await apiRequest('/auth/profile/'+id);
+    const prods=await apiRequest('/products/seller/'+id);
+    const u=data.user;const st=data.stats;
+    const days=Math.floor((Date.now()-Number(u.created_at))/86400000);
+    return `
+    <div class="profile-seller-hero">
+        <div class="profile-seller-ava">${u.avatar?'<img src="'+u.avatar+'">':esc(u.name[0])}</div>
+        <div class="profile-seller-name">${esc(u.name)}</div>
+        <div class="profile-seller-login">@${esc(u.login)} В· ${days} РґРЅ.</div>
+        <div class="profile-seller-stats">
+            <div><b>${st.rating}</b><span>Р РµР№С‚РёРЅРі</span></div>
+            <div><b>${st.dealsCount}</b><span>РЎРґРµР»РѕРє</span></div>
+            <div><b>${st.successRate}%</b><span>РЈСЃРїРµС…</span></div>
+        </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-weight:800;font-size:16px">
+        ${I.pack} РўРѕРІР°СЂС‹ <span style="margin-left:auto;color:var(--text-3);font-size:13px">${prods.length}</span>
+    </div>
+    ${prods.length?'<div class="grid">'+prods.map(productCard).join('')+'</div>':'<div class="empty-mini">РќРµС‚ С‚РѕРІР°СЂРѕРІ</div>'}`;
+  }catch(e){return '<div class="empty"><h3>РџСЂРѕС„РёР»СЊ РЅРµ РЅР°Р№РґРµРЅ</h3></div>'}
+}
+function productScreen(id){
+  const p=globalProducts.find(x=>x.id===id);if(!p)return '<div class="empty"><h3>РќРµ РЅР°Р№РґРµРЅ</h3></div>';
+  const img=p.image||'';
+  const isOwn=p.seller_id===currentUser.id;
+  return '<div class="hero"><div style="width:100%;height:100%;overflow:hidden"><img src="'+img+'" style="width:100%;height:100%;object-fit:cover"></div></div>'+
+  '<div class="prod-title">'+esc(p.title)+'</div>'+
+  '<div class="prod-price"><b>'+fmt(p.price)+'</b></div>'+
+  '<div class="prod-id" onclick="navigator.clipboard.writeText(\''+p.code+'\');toast(\'РЎРєРѕРїРёСЂРѕРІР°РЅРѕ\')"><span style="color:var(--text-2)">ID:</span> <span class="val">'+p.code+'</span> '+I.copy+'</div>'+
+  '<div class="data-locked"><b>'+I.lock+' Р”Р°РЅРЅС‹Рµ С‚РѕРІР°СЂР°</b><p>РЎРєСЂС‹С‚С‹ РґРѕ РѕРїР»Р°С‚С‹. РћС‚РєСЂРѕСЋС‚СЃСЏ РІ В«Р”РµС‚Р°Р»СЏС… Р·Р°РєР°Р·Р°В».</p></div>'+
+  '<div class="safety" onclick="openSafetyModal()"><div class="ico">'+I.shield+'</div><div><b>Р‘РµР·РѕРїР°СЃРЅР°СЏ СЃРґРµР»РєР°</b><span>Р“Р°СЂР°РЅС‚РёСЏ РІРѕР·РІСЂР°С‚Р°. РќРµ РїРµСЂРµРІРѕРґРёС‚Рµ РґРµРЅСЊРіРё РІРЅРµ РїР»Р°С‚С„РѕСЂРјС‹.</span></div></div>'+
+  '<div class="seller-card" onclick="go(\'seller/'+p.seller_id+'\')"><div class="head"><div class="ava">'+(p.seller_id==='flyer_id'?I.shop:I.user)+'</div><div style="flex:1;min-width:0"><h4>'+(p.seller_id==='flyer_id'?'Flyer Shop':'Продавец')+'</h4><div class="sub">'+(p.seller_id==='flyer_id'?'РћС„РёС†РёР°Р»СЊРЅС‹Р№ РјР°РіР°Р·РёРЅ':'0 СЃРґРµР»РѕРє')+'</div></div><div class="chev">'+I.chev+'</div></div></div>'+
+  '<div class="desc"><b>РћРїРёСЃР°РЅРёРµ</b>'+esc(p.description||'Продавец РЅРµ РґРѕР±Р°РІРёР» РѕРїРёСЃР°РЅРёРµ')+'</div>'+
+  '<div class="cta-fixed"><div class="price"><b>'+fmt(p.price)+'</b><span>0% РєРѕРјРёСЃСЃРёРё</span></div>'+
+  (isOwn?'<button class="btn btn-ghost btn-sm" disabled>Р’Р°С€ С‚РѕРІР°СЂ</button>':'<button class="btn btn-primary btn-sm" onclick="openBuyModal(\''+p.id+'\')">РљСѓРїРёС‚СЊ</button>')+
+  '</div>';
+}
+function openBuyModal(id){
+  const p=globalProducts.find(x=>x.id===id);if(!p)return;
+  openModal('<h3>РћС„РѕСЂРјР»РµРЅРёРµ</h3><div style="display:flex;gap:10px;padding:12px;background:var(--surface-3);border-radius:14px;margin-bottom:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;overflow:hidden"><img src="'+p.image+'" style="width:100%;height:100%;object-fit:cover"></div><div style="font-weight:700">'+esc(p.title)+'</div></div><div class="guarantee-badge">'+I.shield+' Р­СЃРєСЂРѕСѓ вЂ” РґРµРЅСЊРіРё Р·Р°РјРѕСЂРѕР¶РµРЅС‹</div><div style="display:flex;justify-content:space-between;font-size:15px;padding:10px 0"><b>РС‚РѕРіРѕ</b><b style="color:var(--yellow)">'+fmt(p.price)+'</b></div><button class="btn btn-primary btn-full" id="btn-pay" onclick="confirmBuy(\''+p.id+'\')">Оплатить '+fmt(p.price)+'</button>');
+}
+async function confirmBuy(id){
+  const btn=document.getElementById('btn-pay');btn.innerHTML='<div class="spinner"></div>';btn.disabled=true;
+  try{
+    const r=await apiRequest('/orders/buy','POST',{productId:id});
+    closeModal();
+    toast('Куплено!','success');
+    await syncData();
+    go('chat/'+r.chatId); // СПОР В ЧАТ
+  }
+  catch(e){toast(e.message,'error');btn.innerText='Оплатить';btn.disabled=false}
+}
+function orderScreen(id){
+  const o=globalOrders.find(x=>x.id===id);if(!o)return '<div class="empty"><h3>РќРµ РЅР°Р№РґРµРЅ</h3></div>';
+  const isS=o.seller_id===currentUser.id;const isB=o.buyer_id===currentUser.id;
+  let st='РћРїР»Р°С‡РµРЅ',c='var(--yellow)';if(o.status==='DELIVERED'){st='РџРµСЂРµРґР°РЅ';c='var(--blue)'}if(o.status==='CONFIRMED'){st='Р—Р°РІРµСЂС€РµРЅ';c='var(--green)'}if(o.status==='DISPUTED'){st='РЎРїРѕСЂ';c='var(--red)'}
+  let a='';
+  if(isS&&o.status==='PAID')a='<button class="btn btn-primary btn-full" onclick="deliverOrder(\''+o.id+'\')">РџРµСЂРµРґР°С‚СЊ С‚РѕРІР°СЂ</button>';
+  if(isB&&o.status==='DELIVERED')a='<button class="btn btn-primary btn-full" onclick="confirmOrder(\''+o.id+'\')">РџРѕРґС‚РІРµСЂРґРёС‚СЊ РїРѕР»СѓС‡РµРЅРёРµ</button>';
+  if(isB&&(o.status==='PAID'||o.status==='DELIVERED'))a+='<button class="btn btn-ghost btn-full" style="margin-top:8px;color:var(--red)" onclick="disputeOrder(\''+o.id+'\')">РЎРїРѕСЂ</button>';
+  return '<div style="text-align:center;padding:20px 0"><h2 style="color:'+c+';font-size:20px;font-weight:800">'+st+'</h2><p style="margin-top:8px;color:var(--text-2)">'+esc(o.title)+'</p></div><div class="desc" style="background:var(--surface);padding:14px;border-radius:14px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Цена:</span><b>'+fmt(o.price)+'</b></div><div style="display:flex;justify-content:space-between"><span>Покупатель:</span><b>'+(isS?'Продавец':'Покупатель')+'</b></div></div>'+a+'<button class="btn btn-ghost btn-full" style="margin-top:14px" onclick="go(\'chat/'+o.chat_id+'\')">Перейти в чат</button><div class="warn-block" style="margin-top:14px">'+I.info+'<div>Чтобы открыть спор, нужно дождаться статуса доставки и нажать кнопку спора. Откроется через 10 минут после покупки через 10 минут кнопка спора Р·Р°СЏРІРєРё.</div></div>';
+}
+async function deliverOrder(id){try{await apiRequest('/orders/'+id+'/deliver','POST');toast('Товар передан');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function confirmOrder(id){if(!confirm('РџРѕР»СѓС‡РёР»Рё?'))return;try{await apiRequest('/orders/'+id+'/confirm','POST');toast('Подтверждено');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function disputeOrder(id){if(!confirm('РћС‚РєСЂС‹С‚СЊ СЃРїРѕСЂ?'))return;try{const r=await apiRequest('/orders/'+id+'/dispute','POST');toast('Спор открыт');await syncData();go('chat/'+r.chatId)}catch(e){toast(e.message,'error')}}
+
+function chatsScreen(){
+  if(!globalChats.length)return '<div class="empty"><div class="ico">'+I.chatEmpty+'</div><h3>РќРµС‚ С‡Р°С‚РѕРІ</h3></div>';
+  return '<div class="chat-list">'+globalChats.map(c=>{
+    const isBuyer = c.buyer_id === currentUser.id;
+    const opName = isBuyer ? c.seller_name : c.buyer_name;
+    const opAva = isBuyer ? c.seller_avatar : c.buyer_avatar;
+    const t = c.last_time ? tAgo(c.last_time) : '';
+    
+    return `<div class="chat-row" onclick="go('chat/${c.id}')">
+      <div class="chat-ava">${opAva ? '<img src="'+opAva+'">' : esc((opName||'U')[0])}</div>
+      <div class="chat-body">
+        <div class="chat-top">
+          <div class="chat-name">${esc(opName || 'РџРѕР»СЊР·РѕРІР°С‚РµР»СЊ')}</div>
+          <div class="chat-time">${t}</div>
+        </div>
+        <div class="chat-preview">${esc(c.last_message || 'РќРµС‚ СЃРѕРѕР±С‰РµРЅРёР№')}</div>
+      </div>
+    </div>`;
+  }).join('')+'</div>';
+}
+
+let chatPollInterval = null;
+
+async function chatScreen(id){
+  if(chatPollInterval) clearInterval(chatPollInterval);
+  
+  let msgs=[];try{msgs=await apiRequest('/chats/'+id)}catch(e){return '<div class="empty"><h3>Ошибка</h3><p>'+e.message+'</p></div>'}
+  const chat=globalChats.find(x=>x.id===id)||{order_id:null,type:'order',buyer_id:null,seller_id:null};
+  const o=globalOrders.find(x=>x.id===chat.order_id);
+  
+  const isBuyer = chat.buyer_id === currentUser.id;
+  const opName = isBuyer ? chat.seller_name : chat.buyer_name;
+  const opAva = isBuyer ? chat.seller_avatar : chat.buyer_avatar;
+  const opId = isBuyer ? chat.seller_id : chat.buyer_id;
+  const opLogin = isBuyer ? chat.seller_login : chat.buyer_login;
+
+  // РљРЅРѕРїРєР° "Р—Р°РєР°Р·" РІ С€Р°РїРєРµ
+  let orderBtn = chat.order_id ? `<button class="chat-header-btn" onclick="go('order/${chat.order_id}')">Р—Р°РєР°Р· в°</button>` : '';
+
+  let header = `<div class="chat-header-new">
+    <button class="ib" onclick="goBack()" style="background:transparent;border:none;color:var(--text);cursor:pointer">${I.back}</button>
+    <div class="chat-header-avatar">${opAva ? '<img src="'+opAva+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">' : esc((opName||'U')[0])}</div>
+    <div class="chat-header-info">
+       <div class="chat-header-name">${esc(opName || 'РџРѕР»СЊР·РѕРІР°С‚РµР»СЊ')}</div>
+       <div class="chat-header-status">Р’ СЃРµС‚Рё</div>
+    </div>
+    ${orderBtn}
+  </div>`;
+
+  // РЎРѕРѕР±С‰РµРЅРёСЏ
+  let msgsHtml = msgs.map(m=>{
+    const me=m.sender_id===currentUser.id;
+    if(m.is_system)return '<div class="msg-date">'+esc(m.text)+'</div>';
+    
+    let content=m.media?'<img src="'+m.media+'" style="max-width:200px;border-radius:10px;margin-bottom:4px;display:block">':'';
+    if(m.text)content+=esc(m.text);
+    
+    let checks = '';
+    if (me) { 
+        checks = m.is_read ? '<span class="msg-check">вњ“вњ“</span>' : '<span class="msg-check">вњ“</span>'; 
+    }
+    
+    return `<div class="msg-row ${me?'right':'left'}">
+        <div class="msg-bubble-new">${content}</div>
+        <div class="msg-time-new">
+            ${new Date(m.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+            ${checks}
+        </div>
+    </div>`;
+  }).join('');
+
+  // РљРЅРѕРїРєРё РґРµР№СЃС‚РІРёР№ (РџРµСЂРµРґР°С‚СЊ С‚РѕРІР°СЂ / РџРѕРґС‚РІРµСЂРґРёС‚СЊ)
+  let actionHtml = '';
+  if(o && currentUser.role !== 'admin'){
+    if(o.seller_id === currentUser.id && o.status === 'PAID') {
+      actionHtml = `<button class="btn btn-primary btn-full" style="box-shadow: 0 4px 12px rgba(245,158,11,0.3); font-size: 15px; padding: 14px;" onclick="deliverOrder('${o.id}')">рџљЂ РџРµСЂРµРґР°С‚СЊ С‚РѕРІР°СЂ</button>`;
+    }
+    if(o.buyer_id === currentUser.id && o.status === 'DELIVERED') {
+      actionHtml = `<button class="btn btn-primary btn-full" style="background:var(--green); color:#fff; box-shadow: 0 4px 12px rgba(34,197,94,0.3); font-size: 15px; padding: 14px;" onclick="confirmOrder('${o.id}')">вњ… РџРѕРґС‚РІРµСЂРґРёС‚СЊ РїРѕР»СѓС‡РµРЅРёРµ</button>`;
+    }
+  }
+  
+  if(chat.type==='dispute' && currentUser.role==='admin' && o && o.status==='DISPUTED'){
+    actionHtml = `<div style="display:flex;gap:6px;"><button class="btn btn-sm btn-ghost" style="flex:1;color:var(--green)" onclick="adminResolve('${o.id}','seller')">вњ… РџСЂРѕРґР°РІС†Сѓ</button><button class="btn btn-sm btn-ghost" style="flex:1;color:var(--blue)" onclick="adminResolve('${o.id}','buyer')">рџ’° РџРѕРєСѓРїР°С‚РµР»СЋ</button><button class="btn btn-sm btn-ghost" style="flex:1;color:var(--purple)" onclick="adminResolve('${o.id}','freeze')">вќ„ Р—Р°РјРѕСЂРѕР·РёС‚СЊ</button></div>`;
+  }
+
+  // РђРІС‚РѕРѕР±РЅРѕРІР»РµРЅРёРµ С‡Р°С‚Р°
+  chatPollInterval = setInterval(async () => {
+    if(location.hash !== '#/chat/' + id) { clearInterval(chatPollInterval); return; }
+    try {
+      const newMsgs = await apiRequest('/chats/'+id);
+      if(newMsgs.length !== msgs.length) renderView(getRoute());
+    } catch(e) {}
+  }, 3000);
+
+  return `<div class="chat-container">
+      ${header}
+      <div class="chat-messages-area" id="chat-messages-area">
+         <div class="msg-date">РЎРµРіРѕРґРЅСЏ</div>
+         ${msgsHtml}
+      </div>
+      
+      ${actionHtml ? `<div class="chat-action-sticky">${actionHtml}</div>` : ''}
+      
+      <div class="chat-bottom-bar" style="${actionHtml ? 'padding-top:0' : ''}">
+        <div class="chat-input-box-new">
+          <label class="chat-attach-icon">
+            рџ“Ћ
+            <input type="file" id="chat-img" accept="image/*" hidden onchange="sendChatImg('${id}')">
+          </label>
+          <input type="text" id="chat-msg-input" placeholder="РЎРѕРѕР±С‰РµРЅРёРµ..." onkeydown="if(event.key==='Enter')sendChatMsg('${id}')">
+          <button class="chat-send-btn" onclick="sendChatMsg('${id}')">вћ¤</button>
+        </div>
+      </div>
+  </div>`;
+}
+async function sendChatMsg(id){
+  const i=document.getElementById('chat-msg-input');
+  const t=i.value.trim();
+  if(!t)return;
+  
+  i.value=''; // РћС‡РёС‰Р°РµРј СЃСЂР°Р·Сѓ
+  
+  // Р’СЂРµРјРµРЅРЅРѕ РґРѕР±Р°РІР»СЏРµРј СЃРѕРѕР±С‰РµРЅРёРµ РЅР° СЌРєСЂР°РЅ (РћРїС‚РёРјРёСЃС‚РёС‡РЅС‹Р№ UI)
+  const area = document.getElementById('chat-messages-area');
+  const tempMsg = document.createElement('div');
+  tempMsg.className = 'msg-row right';
+  tempMsg.innerHTML = `<div class="msg-bubble-new">${esc(t)}</div><div class="msg-time-new">РћС‚РїСЂР°РІРєР°...</div>`;
+  area.appendChild(tempMsg);
+  area.scrollTop = area.scrollHeight;
+
+  try{
+    await apiRequest('/chats/'+id,'POST',{text:t});
+    renderView(getRoute()); // РџРµСЂРµСЂРёСЃРѕРІС‹РІР°РµРј РїРѕСЃР»Рµ СѓСЃРїРµС…Р°
+  }catch(e){
+    toast(e.message,'error');
+    tempMsg.remove(); // РЈРґР°Р»СЏРµРј РµСЃР»Рё РѕС€РёР±РєР°
+    i.value=t; // Р’РѕР·РІСЂР°С‰Р°РµРј С‚РµРєСЃС‚
+  }
+}
+
+async function sendChatImg(id){
+  const f=document.getElementById('chat-img').files[0];
+  if(!f)return;
+  
+  const r=new FileReader();
+  r.onload=e=>{
+    const img=new Image();
+    img.onload=async()=>{
+      const c=document.createElement('canvas');
+      let w=img.width,h=img.height;
+      const max=800;
+      if(w>max||h>max){const k=Math.min(max/w,max/h);w*=k;h*=k}
+      c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      const b=c.toDataURL('image/jpeg',0.8);
+      
+      // РћРїС‚РёРјРёСЃС‚РёС‡РЅС‹Р№ UI РґР»СЏ С„РѕС‚Рѕ
+      const area = document.getElementById('chat-messages-area');
+      const tempMsg = document.createElement('div');
+      tempMsg.className = 'msg-row right';
+      tempMsg.innerHTML = `<div class="msg-bubble-new"><img src="${b}" style="max-width:200px;border-radius:10px;margin-bottom:4px;display:block"></div><div class="msg-time-new">РћС‚РїСЂР°РІРєР°...</div>`;
+      area.appendChild(tempMsg);
+      area.scrollTop = area.scrollHeight;
+
+      try{
+        await apiRequest('/chats/'+id,'POST',{media:b});
+        renderView(getRoute());
+      }catch(ex){
+        toast(ex.message,'error');
+        tempMsg.remove();
+      }
+    };
+    img.src=e.target.result;
+  };
+  r.readAsDataURL(f);
+}
+function profileScreen(){
+  if(!currentUser)return '';
+  if(currentUser.role==='admin')return '<div class="empty" style="padding-top:20px"><h2 style="color:var(--purple);font-size:24px;margin-bottom:20px">'+I.shieldBig+' РђРґРјРёРЅ</h2><button class="btn btn-primary btn-full" onclick="go(\'admin\')" style="margin-bottom:10px">Р’РѕР№С‚Рё РІ РїР°РЅРµР»СЊ</button><button class="btn btn-ghost btn-full" onclick="logout()" style="color:var(--red)">Р’С‹Р№С‚Рё</button></div>';
+  
+  const myOrders=globalOrders.filter(o=>o.buyer_id===currentUser.id||o.seller_id===currentUser.id);
+  const myProducts=globalProducts.filter(p=>p.seller_id===currentUser.id);
+  const days = currentUser.days_on_platform || Math.floor((Date.now()-Number(currentUser.created_at))/86400000);
+  
+  return '<div class="profile-head"><div class="ava">'+(currentUser.avatar?'<img src="'+currentUser.avatar+'">':esc((currentUser.name||'U')[0]))+'</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><h2>'+esc(currentUser.name)+'</h2><button class="edit-btn" onclick="go(\'editprofile\')">'+I.edit+'</button></div><div class="sub">@'+esc(currentUser.login)+' В· '+days+' РґРЅ.</div><div style="display:inline-flex;align-items:center;gap:4px;background:var(--yellow);color:#111;font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;margin-top:6px">'+I.star+' '+ (currentUser.deals || 0) +'</div></div></div>'+
+  '<div class="wallet-card"><div class="lbl">Р‘Р°Р»Р°РЅСЃ</div><div class="val">'+fmt(currentUser.balance)+'</div><div class="frozen">Р’СЃРµ РѕРїРµСЂР°С†РёРё РґРѕСЃС‚СѓРїРЅС‹</div><div class="actions"><button onclick="openTopup()">'+I.plus+' РџРѕРїРѕР»РЅРёС‚СЊ</button><button onclick="openWithdraw()">'+I.wallet+' Р’С‹РІРµСЃС‚Рё</button></div></div>'+
+  '<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px"><div class="tg-card" onclick="openSafetyModal()"><div class="tg-ico" style="background:var(--yellow-soft);color:var(--yellow)">'+I.key+'</div><div class="tx"><b>Р‘РµР·РѕРїР°СЃРЅРѕСЃС‚СЊ Рё РіР°СЂР°РЅС‚РёСЏ</b><span>РљР°Рє РєСѓРїРёС‚СЊ, РїСЂРѕРґР°С‚СЊ</span></div><div class="chev">'+I.chev+'</div></div><div class="tg-card" onclick="window.open(\'https://t.me/flayer_tech\')"><div class="tg-ico">'+I.tg+'</div><div class="tx"><b>РџРѕРґРґРµСЂР¶РєР°</b><span>@flayer_tech</span></div><div class="chev">'+I.chev+'</div></div></div>'+
+  '<div class="stat-grid"><div class="stat-item"><b>'+myOrders.length+'</b><span>Р—Р°РєР°Р·РѕРІ</span></div><div class="stat-item"><b>'+ (currentUser.deals || 0) +'</b><span>Подтверждено</span></div><div class="stat-item"><b>'+myProducts.length+'</b><span>РўРѕРІР°СЂРѕРІ</span></div><div class="stat-item"><b>0</b><span>РћС‚Р·С‹РІС‹</span></div></div>'+
+  '<div class="tabs"><button class="tab-item on" onclick="toast(\'РЎРєРѕСЂРѕ\')">РђРєС‚РёРІРЅС‹Рµ</button><button class="tab-item" onclick="toast(\'РЎРєРѕСЂРѕ\')">РСЃС‚РѕСЂРёСЏ</button><button class="tab-item" onclick="toast(\'РЎРєРѕСЂРѕ\')">РўРѕРІР°СЂС‹</button></div>'+
+  '<div style="text-align:center;padding:24px;background:var(--surface);border-radius:16px;color:var(--text-2);font-size:13px;margin-bottom:20px">РќРµС‚ Р°РєС‚РёРІРЅС‹С…</div>'+
+  '<button class="btn btn-ghost btn-full" onclick="logout()" style="color:var(--red)">Р’С‹Р№С‚Рё</button>';
+}
+
+function editProfileScreen(){
+  if(!currentUser)return '';
+  const loginAvailable=!currentUser.last_login_change||(Date.now()-Number(currentUser.last_login_change))/86400000>=4;
+  return '<div class="form-fields" style="display:flex;flex-direction:column;gap:16px"><div class="field" style="text-align:center"><div style="width:80px;height:80px;border-radius:50%;background:var(--surface-3);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden;cursor:pointer" onclick="document.getElementById(\'edit-ava\').click()">'+(currentUser.avatar?'<img src="'+currentUser.avatar+'" style="width:100%;height:100%;object-fit:cover">':'рџ“·')+'</div><input type="file" id="edit-ava" accept="image/*" style="display:none" onchange="uploadAvatar(event)"><div style="font-size:12px;color:var(--text-2)">РЎРјРµРЅРёС‚СЊ С„РѕС‚Рѕ</div></div><div class="field"><label>РРјСЏ</label><input id="edit-name" value="'+esc(currentUser.name)+'"></div><div class="field"><label>РўРµР»РµС„РѕРЅ</label><input id="edit-phone" value="'+esc(currentUser.phone||'')+'" placeholder="+7 (999) 000-00-00"></div><div class="field"><label>РќРѕРІС‹Р№ РїР°СЂРѕР»СЊ (РїСѓСЃС‚Рѕ = РЅРµ РјРµРЅСЏС‚СЊ)</label><input id="edit-pwd" type="password" placeholder="вЂўвЂўвЂўвЂўвЂўвЂў"></div><button class="btn btn-primary btn-full" onclick="saveProfile(event)" style="margin-top:10px">Сохранить</button><div style="height:1px;background:var(--border);margin:10px 0"></div><div class="field"><label>Р›РѕРіРёРЅ (СЃРјРµРЅР° СЂР°Р· РІ 4 РґРЅСЏ)</label><input id="edit-login" value="'+esc(currentUser.login)+'" '+(loginAvailable?'':'disabled')+'></div><button class="btn btn-ghost btn-full" onclick="changeLogin(event)" '+(loginAvailable?'':'disabled')+'>'+(loginAvailable?'Сменить логин':'Р”РѕСЃС‚СѓРїРЅРѕ С‡РµСЂРµР· 4 РґРЅСЏ')+'</button></div>';
+}
+let newAvatar=null;
+function uploadAvatar(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas');let w=img.width,h=img.height;const m=200;
+      if(w>m||h>m){const k=Math.min(m/w,m/h);w*=k;h*=k}c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      newAvatar=c.toDataURL('image/jpeg',0.8);
+      renderView(getRoute());
+    };
+    img.src=ev.target.result;
+  };
+  r.readAsDataURL(f);
+}
+async function saveProfile(e){
+  const btn=e.target;
+  const n=document.getElementById('edit-name').value.trim();
+  const ph=document.getElementById('edit-phone').value.trim();
+  const p=document.getElementById('edit-pwd').value;
+  btn.innerHTML='<div class="spinner"></div>';btn.disabled=true;
+  try{await apiRequest('/auth/update','POST',{name:n,phone:ph,avatar:newAvatar,newPassword:p||null});toast('Сохранено','success');newAvatar=null;await syncData();go('profile')}
+  catch(ex){toast(ex.message,'error');btn.innerText='Сохранить';btn.disabled=false}
+}
+async function changeLogin(e){
+  const btn=e.target;
+  const l=document.getElementById('edit-login').value.trim();
+  if(!l||l.length<3)return toast('Логин должен быть от 3 символов','error');
+  btn.innerHTML='<div class="spinner"></div>';btn.disabled=true;
+  try{await apiRequest('/auth/change-login','POST',{newLogin:l});toast('Логин изменен','success');await syncData();go('profile')}
+  catch(ex){toast(ex.message,'error');btn.innerText='Сменить логин';btn.disabled=false}
+}
+
+function settingsScreen(){
+  const acc=(key,title,icon,body)=>'<div class="accordion '+(STORE.ui.settingsOpen[key]?'open':'')+'" style="background:var(--surface);border-radius:16px;margin-bottom:8px;overflow:hidden"><div class="acc-head" onclick="toggleAcc(\''+key+'\')" style="padding:16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer"><div style="display:flex;align-items:center;gap:12px;font-weight:700"><span style="color:var(--text-2)">'+icon+'</span> '+title+'</div><div style="color:var(--text-3);transform:rotate('+(STORE.ui.settingsOpen[key]?'90deg':'0deg')+');transition:transform .2s">'+I.chev+'</div></div><div style="padding:0 16px 16px;display:'+(STORE.ui.settingsOpen[key]?'block':'none')+'">'+body+'</div></div>';
+  return acc('accounts','РђРєРєР°СѓРЅС‚С‹',I.users,
+    getAccounts().map(a => `
+        <div style="background:var(--surface-3);border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px;margin-bottom:8px;cursor:pointer" onclick="switchAccount('${a.user.id}')">
+            <div style="width:40px;height:40px;border-radius:50%;background:var(--yellow);color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px">${esc((a.user.name||'U')[0])}</div>
+            <div style="flex:1"><b style="font-size:14px">${esc(a.user.name)}</b><div style="font-size:12px;color:var(--text-2)">@${esc(a.user.login)} В· ${fmt(a.user.balance)}</div></div>
+            ${currentUser.id === a.user.id ? `<div style="color:var(--yellow)">${I.check}</div>` : ''}
+        </div>
+    `).join('') +
+    `<button class="btn btn-ghost btn-full" style="border:2px dashed var(--surface-3);background:transparent;color:var(--yellow)" onclick="openAddAccount()">${I.plus} Р”РѕР±Р°РІРёС‚СЊ Р°РєРєР°СѓРЅС‚</button>`
+  )+
+  acc('security','Р‘РµР·РѕРїР°СЃРЅРѕСЃС‚СЊ',I.key,'<div style="display:flex;flex-direction:column;gap:8px"><button class="btn btn-ghost btn-full" onclick="openSafetyModal()" style="justify-content:space-between;padding:12px 16px">Р‘РµР·РѕРїР°СЃРЅРѕСЃС‚СЊ Рё РіР°СЂР°РЅС‚РёСЏ <span>'+I.chev+'</span></button></div>')+
+  acc('payments','РџР»Р°С‚РµР¶Рё',I.wallet,'<div style="display:flex;flex-direction:column;gap:8px"><button class="btn btn-ghost btn-full" onclick="openPromoModal()" style="justify-content:space-between;padding:12px 16px">РџСЂРѕРјРѕРєРѕРґ <span>'+I.chev+'</span></button><button class="btn btn-ghost btn-full" onclick="openWithdraw()" style="justify-content:space-between;padding:12px 16px">Р’С‹РІРѕРґ <span>'+I.chev+'</span></button><button class="btn btn-ghost btn-full" onclick="openTopup()" style="justify-content:space-between;padding:12px 16px">РџРѕРїРѕР»РЅРёС‚СЊ <span>'+I.chev+'</span></button></div>')+
+  acc('help','РџРѕРјРѕС‰СЊ Рё РѕС‚Р·С‹РІС‹',I.star,'<button class="btn btn-ghost btn-full" onclick="openSupport()" style="justify-content:space-between;padding:12px 16px">РўРµС…РїРѕРґРґРµСЂР¶РєР° <span>'+I.chev+'</span></button>')+
+  acc('theme','РћС„РѕСЂРјР»РµРЅРёРµ',I.moon,'<div style="display:flex;gap:2px;background:var(--surface-3);border-radius:9px;padding:3px"><button style="padding:6px 12px;font-size:11.5px;font-weight:700;border-radius:6px;background:'+(STORE.ui.theme==='light'?'var(--surface)':'transparent')+';color:'+(STORE.ui.theme==='light'?'var(--text)':'var(--text-2)')+'" onclick="STORE.ui.theme=\'light\';localStorage.setItem(\'flayer_theme\',\'light\');applyTheme();render()">вЂ РЎРІРµС‚Р»Р°СЏ</button><button style="padding:6px 12px;font-size:11.5px;font-weight:700;border-radius:6px;background:'+(STORE.ui.theme==='dark'?'var(--surface)':'transparent')+';color:'+(STORE.ui.theme==='dark'?'var(--text)':'var(--text-2)')+'" onclick="STORE.ui.theme=\'dark\';localStorage.setItem(\'flayer_theme\',\'dark\');applyTheme();render()">рџЊ™ РўРµРјРЅР°СЏ</button></div>')+
+  acc('account','РђРєРєР°СѓРЅС‚',I.lock,'<div style="display:flex;flex-direction:column;gap:8px"><button class="btn btn-ghost btn-full" onclick="go(\'editprofile\')" style="justify-content:space-between;padding:12px 16px">Р РµРґР°РєС‚РёСЂРѕРІР°С‚СЊ РїСЂРѕС„РёР»СЊ <span>'+I.chev+'</span></button><button class="btn btn-ghost btn-full" onclick="logout()" style="color:var(--red);justify-content:space-between;padding:12px 16px">Р’С‹Р№С‚Рё <span>'+I.chev+'</span></button></div>');
+}
+function toggleAcc(k){STORE.ui.settingsOpen[k]=!STORE.ui.settingsOpen[k];render()}
+
+function openTopup(){
+  apiRequest('/orders/settings').then(res=>{
+    const card=res.card_number;
+    openModal('<h3>'+I.plus+' РџРѕРїРѕР»РЅРµРЅРёРµ</h3><p>РњРёРЅРёРјСѓРј 100 в‚Ѕ</p><div class="card-number">'+card+'</div><p style="text-align:center;font-size:12px;color:var(--text-2);margin-bottom:10px">РџРµСЂРµРІРµРґРёС‚Рµ РЅР° РєР°СЂС‚Сѓ Рё СЃРѕР·РґР°Р№С‚Рµ Р·Р°СЏРІРєСѓ</p><input type="number" id="t-amt" placeholder="РЎСѓРјРјР°" style="margin-bottom:10px"><div class="amount-grid">'+[500,1000,2500,5000].map(v=>'<div class="amount-btn" onclick="document.getElementById(\'t-amt\').value='+v+'">'+v+' в‚Ѕ</div>').join('')+'</div><button class="btn btn-primary btn-full" id="btn-topup" onclick="submitTopup()">Создать заявку</button>');
+  }).catch(e=>toast('Ошибка Р·Р°РіСЂСѓР·РєРё РєР°СЂС‚С‹','error'));
+}
+async function submitTopup(){
+  const a=document.getElementById('t-amt').value;
+  if(!a||a<100)return toast('Мин 100 ₽','error');
+  const btn=document.getElementById('btn-topup');btn.innerHTML='<div class="spinner"></div>';btn.disabled=true;
+  try{await apiRequest('/orders/topup','POST',{amount:Number(a)});closeModal();toast('Заявка создана, ждите','success')}
+  catch(e){toast(e.message,'error');btn.innerText='Создать заявку';btn.disabled=false}
+}
+
+function openWithdraw(){
+  if(currentUser.balance<500)return toast('Мин. 500 ₽','error');
+  _runtime.wdStep=1;_runtime.wdAmount=0;_runtime.wdBank='';
+  renderWithdrawModal();
+}
+function renderWithdrawModal(){
+  let content='';
+  if(_runtime.wdStep===1){
+    content='<h3>'+I.wallet+' Р’С‹РІРѕРґ</h3><p style="font-size:14px;margin-bottom:16px">Р”РѕСЃС‚СѓРїРЅРѕ: <b>'+fmt(currentUser.balance)+'</b> В· РњРёРЅ 500</p><input type="number" id="wd-amt" placeholder="РЎСѓРјРјР°" style="margin-bottom:12px;padding:16px;font-size:16px"><div class="amount-grid">'+[500,1000,2500,5000].map(v=>'<div class="amount-btn" onclick="document.getElementById(\'wd-amt\').value='+v+'">'+v+' в‚Ѕ</div>').join('')+'</div><button class="btn btn-primary btn-full" style="margin-top:16px;padding:16px" onclick="nextWithdraw()">Р”Р°Р»РµРµ</button>';
+  }else if(_runtime.wdStep===2){
+    const banks=[{id:'sber',n:'РЎР±РµСЂР±Р°РЅРє',c:'#0FAF4F',l:'РЎ'},{id:'tinkoff',n:'РўРёРЅСЊРєРѕС„С„',c:'#FFDD2D',l:'Рў',tc:'#333'},{id:'alfa',n:'РђР»СЊС„Р°',c:'#EF3124',l:'Рђ'},{id:'vtb',n:'Р’РўР‘',c:'#0A2973',l:'Р’'},{id:'sbp',n:'РЎР‘Рџ',c:'#5B57A2',l:'РЎР‘Рџ'}];
+    content='<h3>РљСѓРґР°?</h3><div class="bank-grid">'+banks.map(b=>'<div class="bank-item '+(_runtime.wdBank===b.id?'on':'')+'" onclick="_runtime.wdBank=\''+b.id+'\';renderWithdrawModal()"><div class="bank-icon" style="background:'+b.c+';'+(b.tc?'color:'+b.tc+';':'')+'">'+b.l+'</div><span>'+b.n+'</span></div>').join('')+'</div><button class="btn btn-primary btn-full" style="margin-top:16px;padding:16px" onclick="nextWithdraw()">Р”Р°Р»РµРµ</button><button class="btn btn-ghost btn-full" style="margin-top:8px;padding:16px" onclick="_runtime.wdStep=1;renderWithdrawModal()">РќР°Р·Р°Рґ</button>';
+  }else{
+    const isCard=_runtime.wdBank!=='sbp';
+    content='<h3>'+(isCard?'РљР°СЂС‚Р°':'РўРµР»РµС„РѕРЅ')+'</h3><input type="tel" id="wd-dest" placeholder="'+(isCard?'0000 0000 0000 0000':'+7 (999) 000-00-00')+'" style="margin-bottom:16px;padding:16px;font-size:16px;letter-spacing:1px"><button class="btn btn-primary btn-full" style="padding:16px" onclick="submitWithdraw()">Отправить</button><button class="btn btn-ghost btn-full" style="margin-top:8px;padding:16px" onclick="_runtime.wdStep=2;renderWithdrawModal()">РќР°Р·Р°Рґ</button>';
+  }
+  openModal(content);
+}
+function nextWithdraw(){
+  if(_runtime.wdStep===1){
+    const a=document.getElementById('wd-amt').value;
+    if(!a||a<500||a>currentUser.balance)return toast('Недостаточно средств на балансе','error');
+    _runtime.wdAmount=Number(a);_runtime.wdStep=2;
+  }else if(_runtime.wdStep===2){
+    if(!_runtime.wdBank)return toast('Выберите банк','error');
+    _runtime.wdStep=3;
+  }
+  renderWithdrawModal();
+}
+async function submitWithdraw(){
+  const dest=document.getElementById('wd-dest').value;
+  if(!dest||dest.length<10)return toast('Неправильные реквизиты','error');
+  const btn=document.querySelector('button[onclick="submitWithdraw()"]');if(btn){btn.innerHTML='<div class="spinner"></div>';btn.disabled=true;}
+  try{
+    await apiRequest('/withdrawals','POST',{amount:_runtime.wdAmount,bank:_runtime.wdBank,card:dest});
+    closeModal();
+    toast('Заявка создана, ожидайте перевод','success');
+    await syncData();
+    render();
+  }
+  catch(e){
+    toast(e.message,'error');
+    if(btn){btn.innerText='Отправить';btn.disabled=false;}
+  }
+}
+
+function openPromoModal(){
+  openModal('<h3>'+I.tag+' РџСЂРѕРјРѕРєРѕРґ</h3><p>Р’РІРµРґРёС‚Рµ РєРѕРґ РґР»СЏ РїРѕР»СѓС‡РµРЅРёСЏ Р±РѕРЅСѓСЃР°</p><input id="promo-inp" placeholder="РџР РћРњРћРљРћР”" style="text-align:center;font-size:16px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px"><button class="btn btn-primary btn-full" onclick="submitPromo()">РђРєС‚РёРІРёСЂРѕРІР°С‚СЊ</button>');
+}
+async function submitPromo(){
+  const code=document.getElementById('promo-inp').value.toUpperCase();
+  if(!code)return;
+  try{await apiRequest('/promocodes/redeem','POST',{code});closeModal();toast('Промокод активирован!','success');await syncData();render()}
+  catch(e){toast(e.message,'error')}
+}
+
+function openSafetyModal(){
+  _runtime.safetyTab='about';
+  openModal('<div id="safety-modal">'+renderSafetyContent()+'</div>');
+}
+function renderSafetyContent(){
+  const tab=_runtime.safetyTab||'about';
+  let body='';
+  if(tab==='about')body='<div class="guarantee-badge">'+I.shield+' Р¤Р»Р°РµСЂ вЂ” РіР°СЂР°РЅС‚ СЃРґРµР»РєРё</div><div style="font-size:13.5px;line-height:1.7;color:var(--text-2);margin-bottom:14px"><b style="color:var(--text);display:block;margin-bottom:8px;font-size:14px">Р§С‚Рѕ С‚Р°РєРѕРµ Flayer?</b><p style="margin-bottom:10px">Flayer вЂ” СЌС‚Рѕ <b style="color:var(--text)">РјР°СЂРєРµС‚РїР»РµР№СЃ-РїРѕСЃСЂРµРґРЅРёРє</b> РґР»СЏ Р±РµР·РѕРїР°СЃРЅС‹С… СЃРґРµР»РѕРє РІ РёРіСЂР°С… Рё СЃРѕС†СЃРµС‚СЏС….</p><p style="margin-bottom:10px">РџРѕРєСѓРїР°С‚РµР»Рё Рё РїСЂРѕРґР°РІС†С‹ <b style="color:var(--text)">РЅР°С…РѕРґСЏС‚ РґСЂСѓРі РґСЂСѓРіР° РЅР° РґСЂСѓРіРёС… РїР»РѕС‰Р°РґРєР°С…</b>, РЅРѕ <b style="color:var(--yellow)">РґР»СЏ СЃР°РјРѕР№ СЃРґРµР»РєРё РїРµСЂРµС…РѕРґСЏС‚ РЅР° Flayer</b>.</p><p>Р’С‹ РЅРµ СЂРёСЃРєСѓРµС‚Рµ. РњС‹ Р·Р°С‰РёС‰Р°РµРј РѕР±Рµ СЃС‚РѕСЂРѕРЅС‹.</p></div><div class="warn-block">'+I.info+'<div><b>РљР°Рє РёСЃРєР°С‚СЊ</b>Р’РІРµРґРёС‚Рµ <b>@Р»РѕРіРёРЅ</b> РёР»Рё <b>#ID</b> РІ РїРѕРёСЃРєРµ.</div></div>';
+  else if(tab==='buy')body='<div class="step-block"><div class="num">1</div><div class="txt"><b>РќР°Р№РґРёС‚Рµ С‚РѕРІР°СЂ</b><span>Р§РµСЂРµР· РїРѕРёСЃРє @Р»РѕРіРёРЅ РёР»Рё #ID.</span></div></div><div class="step-block"><div class="num">2</div><div class="txt"><b>РџСЂРѕРІРµСЂСЊС‚Рµ РїСЂРѕРґР°РІС†Р°</b><span>Р РµР№С‚РёРЅРі, РѕС‚Р·С‹РІС‹.</span></div></div><div class="step-block"><div class="num">3</div><div class="txt"><b>РћРїР»Р°С‚РёС‚Рµ</b><span>Р”РµРЅСЊРіРё Р·Р°РјРѕСЂР°Р¶РёРІР°СЋС‚СЃСЏ (СЌСЃРєСЂРѕСѓ).</span></div></div><div class="step-block"><div class="num">4</div><div class="txt"><b>РџРѕР»СѓС‡РёС‚Рµ С‚РѕРІР°СЂ</b><span>Продавец РїРµСЂРµРґР°С‘С‚ РґР°РЅРЅС‹Рµ.</span></div></div><div class="step-block"><div class="num">5</div><div class="txt"><b>РџРѕРґС‚РІРµСЂРґРёС‚Рµ</b><span>Р”РµРЅСЊРіРё СѓС…РѕРґСЏС‚ РїСЂРѕРґР°РІС†Сѓ.</span></div></div>';
+  else if(tab==='sell')body='<div class="step-block"><div class="num">1</div><div class="txt"><b>РћРїСѓР±Р»РёРєСѓР№С‚Рµ С‚РѕРІР°СЂ</b><span>РќР°Р¶РјРёС‚Рµ В«+ РџСЂРѕРґР°С‚СЊВ» РІРЅРёР·Сѓ.</span></div></div><div class="step-block"><div class="num">2</div><div class="txt"><b>РџРѕР»СѓС‡РёС‚Рµ ID</b><span>РћС‚РїСЂР°РІСЊС‚Рµ ID РїРѕРєСѓРїР°С‚РµР»СЋ.</span></div></div><div class="step-block"><div class="num">3</div><div class="txt"><b>РћР¶РёРґР°Р№С‚Рµ РѕРїР»Р°С‚Сѓ</b><span>Р”РµРЅСЊРіРё Р·Р°РјРѕСЂРѕР¶РµРЅС‹.</span></div></div><div class="step-block"><div class="num">4</div><div class="txt"><b>РџРµСЂРµРґР°Р№С‚Рµ С‚РѕРІР°СЂ</b><span>РќР°Р¶РјРёС‚Рµ В«РџРµСЂРµРґР°С‚СЊВ».</span></div></div><div class="step-block"><div class="num">5</div><div class="txt"><b>РџРѕР»СѓС‡РёС‚Рµ РґРµРЅСЊРіРё</b><span>Чтобы открыть спор, нужно дождаться.</span></div></div>';
+  else if(tab==='guarantee')body='<div class="guarantee-badge">'+I.shield+' Р‘РµСЃРїР»Р°С‚РЅРѕ РґР»СЏ РєР»РёРµРЅС‚РѕРІ</div><div class="step-block"><div class="num">вњ“</div><div class="txt"><b>Р’РѕР·РІСЂР°С‚ СЃС‚РѕРёРјРѕСЃС‚Рё</b><span>Р’ СЃР»СѓС‡Р°Рµ РѕР±РјР°РЅР°.</span></div></div><div class="step-block"><div class="num">вњ“</div><div class="txt"><b>РЎ РїСЂРѕС†РµРЅС‚РѕРј</b><span>Р’РµСЂРЅС‘Рј СЃС‚РѕРёРјРѕСЃС‚СЊ + РїСЂРѕС†РµРЅС‚.</span></div></div><div class="step-block"><div class="num">вњ“</div><div class="txt"><b>РћР±Рµ СЃС‚РѕСЂРѕРЅС‹</b><span>РЎРїРѕСЂ вЂ” РѕР±Рµ СЃС‚РѕСЂРѕРЅС‹ РїРѕР»СѓС‡Р°СЋС‚ РґРµРЅСЊРіРё.</span></div></div>';
+  const tabs=[['about','рџ›Ў Рћ РЅР°СЃ'],['buy','рџ’° РљСѓРїРёС‚СЊ'],['sell','рџ“¦ РџСЂРѕРґР°С‚СЊ'],['guarantee','вњ… Р“Р°СЂР°РЅС‚РёСЏ']];
+  return '<h3 style="display:flex;align-items:center;gap:8px">'+I.key+' Р‘РµР·РѕРїР°СЃРЅРѕСЃС‚СЊ Flayer</h3><div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:14px">'+tabs.map(([k,l])=>'<button style="flex-shrink:0;padding:9px 14px;border-radius:999px;background:'+(tab===k?'var(--yellow)':'var(--surface-3)')+';font-size:12.5px;font-weight:700;color:'+(tab===k?'#111':'var(--text-2)')+'" onclick="switchSafetyTab(\''+k+'\')">'+l+'</button>').join('')+'</div><div>'+body+'</div><button class="btn btn-tg btn-full" style="margin-top:14px;background:#229ED9;color:#fff" onclick="window.open(\'https://t.me/flayer_tech\',\'_blank\',\'noopener\')">'+I.tg+' РџРѕРґРґРµСЂР¶РєР° @flayer_tech</button>';
+}
+function switchSafetyTab(t){_runtime.safetyTab=t;const el=document.getElementById('safety-modal');if(el)el.innerHTML=renderSafetyContent()}
+function openSupport(){apiRequest('/chats/support','POST').then(r=>go('chat/'+r.chatId)).catch(e=>toast(e.message,'error'))}
+// ================= РђР”РњРРќРљРђ =================
+function adminDispatcher(sub,id){
+  if(!currentUser||currentUser.role!=='admin')return '<div class="empty"><h3>Р”РѕСЃС‚СѓРї</h3></div>';
+  if(sub==='')return adminScreen();
+  if(sub==='users')return adminUsersScreen();
+  if(sub==='user')return adminUserScreen(id);
+  if(sub==='products')return adminProductsScreen();
+  if(sub==='finance')return adminFinanceScreen();
+  if(sub==='disputes')return adminDisputesScreen();
+  if(sub==='settings')return adminSettingsScreen();
+  return '<div class="empty"><h3>Р Р°Р·РґРµР» РЅРµ РЅР°Р№РґРµРЅ</h3></div>';
+}
+function adminScreen(){
+  return '<div class="admin-hero"><h2>'+I.shieldBig+' РђРґРјРёРЅ-РїР°РЅРµР»СЊ</h2><p>'+esc(currentUser.login)+'</p></div><div class="admin-stats"><div class="admin-stat"><b>'+adminDashboard.users+'</b><span>Р®Р·РµСЂРѕРІ</span></div><div class="admin-stat"><b>'+adminDashboard.disputes+'</b><span>РЎРїРѕСЂРѕРІ</span></div><div class="admin-stat"><b>'+adminDashboard.topups+'</b><span>РџРѕРїРѕР»РЅРµРЅРёР№</span></div><div class="admin-stat"><b>'+adminDashboard.withdrawals+'</b><span>Р’С‹РІРѕРґРѕРІ</span></div></div><div class="admin-menu"><div class="admin-menu-item" onclick="go(\'admin/users\')"><div class="ico">'+I.users+'</div><div class="info">РџРѕР»СЊР·РѕРІР°С‚РµР»Рё</div><div class="val">'+adminUsers.length+'</div></div><div class="admin-menu-item" onclick="go(\'admin/products\')"><div class="ico">'+I.pack+'</div><div class="info">РўРѕРІР°СЂС‹</div><div class="val">'+adminProducts.length+'</div></div><div class="admin-menu-item" onclick="go(\'admin/finance\')"><div class="ico">'+I.wallet+'</div><div class="info">Р¤РёРЅР°РЅСЃС‹</div><div class="val">'+(adminWd.length+adminTopups.length)+'</div></div><div class="admin-menu-item" onclick="go(\'admin/disputes\')"><div class="ico">'+I.scale+'</div><div class="info">РЎРїРѕСЂС‹</div><div class="val">'+adminDisputesList.length+'</div></div><div class="admin-menu-item" onclick="go(\'admin/settings\')"><div class="ico">'+I.set+'</div><div class="info">РќР°СЃС‚СЂРѕР№РєРё</div><div class="val"></div></div></div>';
+}
+function adminUsersScreen(){
+  if(!adminUsers.length)return '<div class="empty-mini">РќРµС‚ РїРѕР»СЊР·РѕРІР°С‚РµР»РµР№</div>';
+  return adminUsers.map(u=>'<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center" onclick="go(\'admin/user/'+u.id+'\')"><div><b>'+esc(u.name)+'</b> <span style="font-size:12px;color:var(--text-2)">@'+esc(u.login)+'</span><br><span style="font-size:12px;color:var(--yellow)">'+fmt(u.balance)+'</span></div><div style="color:var(--text-3)">'+I.chev+'</div></div>').join('');
+}
+function adminUserScreen(id){
+  const u=adminUsers.find(x=>x.id===id);
+  if(!u)return '<div class="empty"><h3>РќРµ РЅР°Р№РґРµРЅ</h3></div>';
+  return '<div class="profile-head"><div class="ava">'+(u.avatar?'<img src="'+u.avatar+'">':esc(u.name[0]))+'</div><div style="flex:1"><h2>'+esc(u.name)+'</h2><div class="sub">@'+esc(u.login)+'</div></div></div><div class="wallet-card"><div class="lbl">Р‘Р°Р»Р°РЅСЃ</div><div class="val">'+fmt(u.balance)+'</div></div><div class="admin-action-grid"><div class="admin-action success" onclick="adminGiveMoney(\''+u.id+'\')">'+I.plus+' РќР°С‡РёСЃР»РёС‚СЊ</div><div class="admin-action info" onclick="adminEditStats(\''+u.id+'\')">'+I.edit+' РЎС‚Р°С‚РёСЃС‚РёРєР°</div><div class="admin-action '+(u.is_frozen?'warn':'info')+'" onclick="adminFreeze(\''+u.id+'\')">'+I.lock+' '+(u.is_frozen?'Р Р°Р·РјРѕСЂ':'Р—Р°РјРѕСЂ')+'</div><div class="admin-action '+(u.is_blocked?'success':'danger')+'" onclick="adminBan(\''+u.id+'\')">'+(u.is_blocked?I.check+' Р Р°Р·Р±Р»РѕРє':'Р—Р°Р±Р»РѕРє')+'</div><div class="admin-action warn" onclick="adminPwd(\''+u.id+'\')">'+I.lock+' РџР°СЂРѕР»СЊ</div><div class="admin-action info" onclick="adminImpersonate(\''+u.id+'\')">'+I.eye+' Р’РѕР№С‚Рё РєР°Рє</div></div>';
+}
+function adminProductsScreen(){
+  if(!adminProducts.length) return '<div class="empty-mini">РќРµС‚ С‚РѕРІР°СЂРѕРІ</div>';
+  return adminProducts.map(p=>'<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><div><b>'+esc(p.title)+'</b><br><span style="font-size:12px;color:var(--text-2)">'+esc(p.seller_name||'')+' В· '+fmt(p.price)+'</span></div><button class="btn btn-sm btn-ghost" style="color:var(--red)" onclick="adminDelProd(\''+p.id+'\')">РЈРґР°Р»РёС‚СЊ</button></div>').join('');
+}
+function adminFinanceScreen(){
+  let h='<div style="font-size:16px;font-weight:800;margin-bottom:10px">РџРѕРїРѕР»РЅРµРЅРёСЏ</div>';
+  h+=adminTopups.map(t=>'<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+esc(t.login)+'</b><b style="color:var(--green)">+'+fmt(t.amount)+'</b></div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-sm btn-primary" style="flex:1" onclick="adminApproveTop(\''+t.id+'\')">Р—Р°С‡РёСЃР»РёС‚СЊ</button><button class="btn btn-sm btn-ghost" style="flex:1;color:var(--red)" onclick="adminRejectTop(\''+t.id+'\')">РћС‚РєР»РѕРЅРёС‚СЊ</button></div></div>').join('')||'<div class="empty-mini">РќРµС‚</div>';
+
+  h+='<div style="font-size:16px;font-weight:800;margin:20px 0 10px">Р’С‹РІРѕРґС‹</div>';
+  h+=adminWd.map(w=>'<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+esc(w.login)+'</b><b style="color:var(--yellow)">'+fmt(w.amount)+'</b></div><div style="font-size:12px;color:var(--text-2);margin:4px 0">Р‘Р°РЅРє: '+esc(w.bank||'-')+' | РљР°СЂС‚Р°: '+esc(w.card_number||'-')+'</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-sm btn-primary" style="flex:1" onclick="adminApproveWd(\''+w.id+'\')">Р’С‹РїР»Р°С‚РёС‚СЊ</button><button class="btn btn-sm btn-ghost" style="flex:1;color:var(--red)" onclick="adminRejectWd(\''+w.id+'\')">РћС‚РєР»РѕРЅРёС‚СЊ</button></div></div>').join('')||'<div class="empty-mini">РќРµС‚</div>';
+  return h;
+}
+function adminDisputesScreen(){
+  if(!adminDisputesList.length) return '<div class="empty-mini">РЎРїРѕСЂРѕРІ РЅРµС‚</div>';
+  return adminDisputesList.map(o=>'<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px"><b>'+esc(o.title)+'</b><div style="font-size:12px;color:var(--text-2);margin-bottom:8px">Покупатель: '+esc(o.buyer_name)+' | Продавец: '+esc(o.seller_name)+'</div><button class="btn btn-sm btn-primary btn-full" onclick="go(\'chat/\'+o.chat_id)">Перейти в чат СЃРїРѕСЂР°</button></div>').join('');
+}
+function adminSettingsScreen(){
+  return '<div class="field"><label>РќРѕРјРµСЂ РєР°СЂС‚С‹ РґР»СЏ РїРѕРїРѕР»РЅРµРЅРёР№</label><input id="adm-card" value="'+esc(STORE.cardNumber||'')+'"><button class="btn btn-primary btn-full" style="margin-top:10px" onclick="adminSaveCard()">Сохранить РєР°СЂС‚Сѓ</button></div><div style="margin-top:20px"><div class="field"><label>Р Р°СЃСЃС‹Р»РєР°</label><input id="adm-bc-title" placeholder="Р—Р°РіРѕР»РѕРІРѕРє" style="margin-bottom:8px"><textarea id="adm-bc-text" placeholder="РўРµРєСЃС‚"></textarea></div><button class="btn btn-ghost btn-full" style="margin-top:10px" onclick="adminBroadcast()">Отправить РІСЃРµРј</button></div>';
+}
+
+async function adminDelProd(id){if(!confirm('Удалить?'))return;try{await apiRequest('/admin/products/'+id,'DELETE');toast('Удалено');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function adminApproveWd(id){try{await apiRequest('/admin/withdrawals/'+id+'/approve','POST');toast('Выплачено');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function adminRejectWd(id){try{await apiRequest('/admin/withdrawals/'+id+'/reject','POST');toast('Отклонено');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function adminApproveTop(id){try{await apiRequest('/admin/topups/'+id+'/approve','POST');toast('Одобрено');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function adminRejectTop(id){try{await apiRequest('/admin/topups/'+id+'/reject','POST');toast('Отклонено');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function adminGiveMoney(id){const a=prompt('Введите сумму:');if(!a)return;try{await apiRequest('/admin/users/'+id+'/money','POST',{amount:Number(a)});toast('Начислено');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function adminEditStats(id){const d=prompt('РљРѕР»-РІРѕ СЃРґРµР»РѕРє:');const days=prompt('Р”РЅРµР№ РЅР° РїР»Р°С‚С„РѕСЂРјРµ:');if(!d)return;try{await apiRequest('/admin/users/'+id+'/stats','POST',{deals:Number(d),days:Number(days)});toast('Сохранено');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function adminFreeze(id){try{await apiRequest('/admin/users/'+id+'/freeze','POST');toast('Заморожено');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function adminBan(id){try{await apiRequest('/admin/users/'+id+'/ban','POST');toast('Заморожено');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function adminPwd(id){const p=prompt('Введите новый пароль:');if(!p)return;try{await apiRequest('/admin/users/'+id+'/pwd','POST',{pwd:p});toast('Пароль изменен');render()}catch(e){toast(e.message,'error')}}
+async function adminImpersonate(id){if(!confirm('Войти в аккаунт этого пользователя?'))return;try{const r=await apiRequest('/admin/users/'+id+'/impersonate','POST');localStorage.setItem('flayer_token',r.token);currentUser=r.user;await syncData();toast('Вы вошли как '+r.user.name);location.hash='#/home';render()}catch(e){toast(e.message,'error')}}
+async function adminResolve(id, decision){if(!confirm('Р РµС€РµРЅРёРµ: '+decision+'?'))return;try{await apiRequest('/admin/disputes/'+id+'/resolve','POST',{decision});toast('Спор решен');await syncData();go('admin/disputes')}catch(e){toast(e.message,'error')}}
+async function adminSaveCard(){const c=document.getElementById('adm-card').value;try{await apiRequest('/admin/settings/card','POST',{card:c});toast('Сохранено');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function adminBroadcast(){const t=document.getElementById('adm-bc-title').value;const x=document.getElementById('adm-bc-text').value;if(!t||!x)return toast('Заполните заголовок и текст','error');try{await apiRequest('/admin/broadcast','POST',{title:t,text:x});toast('Рассылка отправлена');render()}catch(e){toast(e.message,'error')}}
+
+// ================= МЕССЕНДЖЕР (8 ЭКРАНОВ) =================
+let sellForm = { step: 1, game: '', category: '', image: null, title: '', desc: '', chars: {}, dataType: 'login', login: '', password: '', supercellId: '', price: '', agree: false };
+
+function getSellSteps() {
+  let steps = ['game', 'category', 'photo', 'desc'];
+  if (sellForm.game === 'coc' && sellForm.category === 'accounts') steps.push('chars', 'data');
+  steps.push('price', 'publish');
+  return steps;
+}
+
+function sellScreen(){
+  const steps = getSellSteps();
+  const currentStepName = steps[sellForm.step - 1];
+  const totalSteps = steps.length;
+  
+  let title = '';
+  if(currentStepName === 'game') title = 'РРіСЂР°';
+  if(currentStepName === 'category') title = 'РљР°С‚РµРіРѕСЂРёСЏ';
+  if(currentStepName === 'photo') title = 'Р¤РѕС‚Рѕ';
+  if(currentStepName === 'desc') title = 'РћРїРёСЃР°РЅРёРµ';
+  if(currentStepName === 'chars') title = 'РҐР°СЂР°РєС‚РµСЂРёСЃС‚РёРєРё';
+  if(currentStepName === 'data') title = 'Р”Р°РЅРЅС‹Рµ';
+  if(currentStepName === 'price') title = 'Р¦РµРЅР°';
+  if(currentStepName === 'publish') title = 'Р“РѕС‚РѕРІРѕ';
+
+  let content = '';
+
+  if(currentStepName === 'game') {
+    content = `
+      <h2 style="font-size:20px; font-weight:800; margin-bottom:20px;">Р§С‚Рѕ РїСЂРѕРґР°С‘С‚Рµ?</h2>
+      <div class="option-item ${sellForm.game==='coc'?'active':''}" onclick="setSellField('game','coc')">
+        <div class="left"><div class="emj" style="background:#2b3a4a;color:#fff;font-size:11px">COC</div><div class="tx"><b>Clash of Clans</b><span>РђРєРєР°СѓРЅС‚С‹</span></div></div>
+        <div class="radio-ic ${sellForm.game==='coc'?'on':''}"></div>
+      </div>
+      <div class="option-item ${sellForm.game==='other'?'active':''}" onclick="setSellField('game','other')">
+        <div class="left"><div class="emj">...</div><div class="tx"><b>Р”СЂСѓРіРѕРµ</b></div></div>
+        <div class="radio-ic ${sellForm.game==='other'?'on':''}"></div>
+      </div>`;
+  }
+
+  if(currentStepName === 'category') {
+    const cats = [
+      {id:'accounts', name:'РђРєРєР°СѓРЅС‚С‹', short:'РђРљ'}, {id:'clans', name:'РљР»Р°РЅС‹', short:'РљР›'},
+      {id:'gold', name:'Р“РѕР»Рґ РїР°СЃСЃ', short:'Р—Рћ'}, {id:'gems', name:'Р“РµРјС‹', short:'Р“Р•'},
+      {id:'services', name:'РЈСЃР»СѓРіРё', short:'РЈРЎ'}, {id:'other', name:'Р”СЂСѓРіРѕРµ', short:'Р”Р '}
+    ];
+    content = `<h2 style="font-size:20px; font-weight:800; margin-bottom:20px;">РљР°С‚РµРіРѕСЂРёСЏ</h2>` + 
+    cats.map(c => `
+      <div class="option-item ${sellForm.category===c.id?'active':''}" onclick="setSellField('category','${c.id}')">
+        <div class="left"><div class="emj">${c.short}</div><div class="tx"><b>${c.name}</b></div></div>
+        <div class="radio-ic ${sellForm.category===c.id?'on':''}"></div>
+      </div>
+    `).join('');
+  }
+
+  if(currentStepName === 'photo') {
+    content = `
+      <h2 style="font-size:20px; font-weight:800; margin-bottom:10px; text-align:center">Р¤РѕС‚Рѕ ${sellForm.image ? '1' : '0'}/10</h2>
+      <div style="text-align:center; margin-bottom:20px; color:var(--text-2); font-size:13px;">РџРµСЂРІРѕРµ С„РѕС‚Рѕ Р±СѓРґРµС‚ РіР»Р°РІРЅС‹Рј</div>
+      <div class="upload-box" onclick="document.getElementById('sell-image-file').click()" style="margin:0">
+        <div id="sell-img-preview" style="margin-bottom:8px;">${sellForm.image ? `<img src="${sellForm.image}" style="width:100px; height:100px; object-fit:cover; border-radius:12px; margin:0 auto;">` : I.img}</div>
+        <div class="txt">${sellForm.image ? 'РР·РјРµРЅРёС‚СЊ С„РѕС‚Рѕ' : 'Р—Р°РіСЂСѓР·РёС‚СЊ С„РѕС‚Рѕ'}</div>
+      </div>
+      <input type="file" id="sell-image-file" accept="image/*" style="display:none" onchange="handleSellImage(event)">
+    `;
+  }
+
+  if(currentStepName === 'desc') {
+    content = `
+      <div class="field" style="margin-bottom:16px">
+        <label>РќРђР—Р’РђРќРР•</label>
+        <input id="sf-title" value="${esc(sellForm.title)}" placeholder="Tx 15 С„СѓР»Р»" maxlength="80" oninput="sellForm.title=this.value; document.getElementById('title-len').innerText=this.value.length+'/80'; document.getElementById('btn-next-step').disabled = !this.value;">
+        <div style="text-align:right; font-size:11px; color:var(--text-3); margin-top:4px;" id="title-len">${sellForm.title.length}/80</div>
+      </div>
+      <div class="field">
+        <label>РћРџРРЎРђРќРР•</label>
+        <textarea id="sf-desc" placeholder="РџРѕРґСЂРѕР±РЅРѕРµ РѕРїРёСЃР°РЅРёРµ С‚РѕРІР°СЂР°..." style="min-height:200px" oninput="sellForm.desc=this.value">${esc(sellForm.desc)}</textarea>
+      </div>
+    `;
+  }
+
+  if(currentStepName === 'chars') {
+    const c = sellForm.chars;
+    content = `
+      <h2 style="font-size:20px; font-weight:800; margin-bottom:20px;">РЈСЂРѕРІРµРЅСЊ РґРµСЂРµРІРЅРё</h2>
+      <div class="grid" style="gap:12px; margin-bottom:20px">
+        <div class="field"><label>РўРҐ</label><input value="${c.th||''}" oninput="sellForm.chars.th=this.value" placeholder="0-95"></div>
+        <div class="field"><label>Р”РµСЂРµРІРЅСЏ</label><input value="${c.village||''}" oninput="sellForm.chars.village=this.value"></div>
+      </div>
+      <h2 style="font-size:20px; font-weight:800; margin-bottom:20px;">Р“РµСЂРѕРё</h2>
+      <div class="grid" style="gap:12px">
+        <div class="field"><label>РљРѕСЂРѕР»СЊ</label><input value="${c.king||''}" oninput="sellForm.chars.king=this.value" placeholder="0-95"></div>
+        <div class="field"><label>РљРѕСЂРѕР»РµРІР°</label><input value="${c.queen||''}" oninput="sellForm.chars.queen=this.value" placeholder="0-95"></div>
+        <div class="field"><label>РҐСЂР°РЅРёС‚РµР»СЊ</label><input value="${c.warden||''}" oninput="sellForm.chars.warden=this.value" placeholder="0-95"></div>
+        <div class="field"><label>Р§РµРјРїРёРѕРЅРєР°</label><input value="${c.champion||''}" oninput="sellForm.chars.champion=this.value" placeholder="0-95"></div>
+        <div class="field"><label>РњРёРЅСЊРѕРЅ</label><input value="${c.minion||''}" oninput="sellForm.chars.minion=this.value" placeholder="0-95"></div>
+        <div class="field"><label>Р”СЂР°РєРѕРЅ</label><input value="${c.dragon||''}" oninput="sellForm.chars.dragon=this.value" placeholder="0-95"></div>
+      </div>
+    `;
+  }
+
+  if(currentStepName === 'data') {
+    content = `
+      <div class="tabs" style="margin-bottom:20px">
+        <button class="tab-item ${sellForm.dataType==='login'?'on':''}" onclick="sellForm.dataType='login'; render()">Р›РѕРіРёРЅ/РџР°СЂРѕР»СЊ</button>
+        <button class="tab-item ${sellForm.dataType==='supercell'?'on':''}" onclick="sellForm.dataType='supercell'; render()">РЎРјРµРЅР° Supercell ID</button>
+      </div>
+      ${sellForm.dataType === 'login' ? `
+        <div class="warn-block" style="margin-bottom:16px">${I.info}<div>Р”Р°РЅРЅС‹Рµ СЃРєСЂС‹С‚С‹ РґРѕ РѕРїР»Р°С‚С‹</div></div>
+        <div class="field" style="margin-bottom:12px"><label>Р›РћР“РРќ</label><input oninput="sellForm.login=this.value" value="${sellForm.login}"></div>
+        <div class="field"><label>РџРђР РћР›Р¬</label><input oninput="sellForm.password=this.value" value="${sellForm.password}"></div>
+      ` : `
+        <div style="background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3); color:var(--green); padding:14px; border-radius:12px; font-size:13px; font-weight:700; display:flex; align-items:center; gap:10px;">
+           ${I.checkC} Р’С‹ СЃРјРµРЅРёС‚Рµ Supercell ID РЅР° РїРѕС‡С‚Сѓ РїРѕРєСѓРїР°С‚РµР»СЏ
+        </div>
+      `}
+    `;
+  }
+
+  if(currentStepName === 'price') {
+    content = `
+      <div style="background:var(--surface-2); border-radius:16px; padding:16px; display:flex; align-items:center; margin-bottom:16px; border:1px solid var(--border)">
+        <input type="number" id="sf-price" value="${sellForm.price}" oninput="sellForm.price=this.value; document.getElementById('you-get').innerText='Вы получите '+ (this.value||0) +' в‚Ѕ'; document.getElementById('btn-next-step').disabled = (!this.value || Number(this.value) <= 0);" placeholder="0" style="background:transparent; border:none; font-size:28px; font-weight:800; padding:0; width:100%; outline:none;">
+        <span style="font-size:28px; font-weight:800; color:var(--text-3);">в‚Ѕ</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; color:var(--text-2); font-size:14px; margin-bottom:12px;">
+        <span>РљРѕРјРёСЃСЃРёСЏ (0%)</span><span>0 в‚Ѕ</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-weight:800; font-size:16px; background:var(--surface); padding:16px; border-radius:12px;">
+        <span>Вы получите</span><span id="you-get" style="color:var(--green)">${sellForm.price || 0} в‚Ѕ</span>
+      </div>
+    `;
+  }
+
+  if(currentStepName === 'publish') {
+    content = `
+      <div style="background:var(--surface-2); border-radius:16px; padding:16px; margin-bottom:16px;">
+        <div style="font-size:12px; color:var(--text-2); text-transform:uppercase; font-weight:700; margin-bottom:8px;">${sellForm.game === 'coc' ? 'coc' : 'other'} В· ${sellForm.category}</div>
+        <div style="font-size:18px; font-weight:800; margin-bottom:8px;">${esc(sellForm.title)}</div>
+        <div style="font-size:24px; font-weight:800; color:var(--yellow);">${fmt(Number(sellForm.price))}</div>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="sf-agree" onchange="sellForm.agree=this.checked; document.getElementById('btn-next-step').disabled = !this.checked;" ${sellForm.agree?'checked':''}>
+        <label for="sf-agree" style="font-weight:700">РџРѕРґС‚РІРµСЂР¶РґР°СЋ РїСЂР°РІРёР»Р°</label>
+      </div>
+    `;
+  }
+
+  const isNextDisabled = (
+    (currentStepName === 'game' && !sellForm.game) ||
+    (currentStepName === 'category' && !sellForm.category) ||
+    (currentStepName === 'desc' && !sellForm.title) ||
+    (currentStepName === 'price' && (!sellForm.price || Number(sellForm.price) <= 0)) ||
+    (currentStepName === 'publish' && !sellForm.agree)
+  );
+
+  return `
+  <div style="position:fixed; top:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:var(--bg); z-index:100; padding:14px; padding-top:calc(14px + env(safe-area-inset-top));">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <button class="ib" onclick="sellPrev()" ${sellForm.step===1?'disabled style="opacity:0"':''}>${I.back}</button>
+      <div style="text-align:center">
+        <div style="font-weight:800; font-size:16px;">${title}</div>
+        <div style="font-size:12px; color:var(--text-2);">РЁР°Рі ${sellForm.step} РёР· ${totalSteps}</div>
+      </div>
+      <button class="ib" onclick="go('home')">${I.x}</button>
+    </div>
+    <div style="height:4px; background:var(--surface-3); border-radius:2px; overflow:hidden;">
+      <div style="height:100%; width:${(sellForm.step/totalSteps)*100}%; background:var(--yellow); border-radius:2px; transition:width 0.3s;"></div>
+    </div>
+  </div>
+
+  <div style="padding-top:110px; padding-bottom:100px;">
+    ${content}
+  </div>
+
+  <div style="position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:var(--bg); padding:14px; padding-bottom:calc(14px + env(safe-area-inset-bottom)); z-index:100;">
+    <button id="btn-next-step" class="btn btn-primary btn-full" style="padding:16px; font-size:16px;" onclick="sellNext()" ${isNextDisabled?'disabled':''}>
+      ${currentStepName === 'publish' ? 'РћРїСѓР±Р»РёРєРѕРІР°С‚СЊ' : 'Р”Р°Р»РµРµ'}
+    </button>
+  </div>`;
+}
+
+function setSellField(field, val) { sellForm[field] = val; render(); }
+function sellNext() {
+  const steps = getSellSteps();
+  const current = steps[sellForm.step - 1];
+  if (current === 'publish') { submitProduct(); return; }
+  if (current === 'desc' && !sellForm.title) return toast('Заполните название товара', 'error');
+  if (current === 'price' && (!sellForm.price || Number(sellForm.price) <= 0)) return toast('Заполните цену', 'error');
+  sellForm.step++;
+  renderView(getRoute());
+}
+function sellPrev() { if (sellForm.step > 1) { sellForm.step--; renderView(getRoute()); } }
+function handleSellImage(e){
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); let w = img.width, h = img.height; const max = 800;
+      if(w > max || h > max){ const k = Math.min(max/w, max/h); w *= k; h *= k; }
+      c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+      sellForm.image = c.toDataURL('image/jpeg', 0.8);
+      renderView(getRoute());
+    };
+    img.src = ev.target.result;
+  };
+  r.readAsDataURL(f);
+}
+async function submitProduct(){
+  const btn = document.getElementById('btn-next-step');
+  if(btn){ btn.innerHTML = '<div class="spinner"></div>'; btn.disabled = true; }
+  const gameData = { chars: sellForm.chars, dataType: sellForm.dataType, login: sellForm.login, password: sellForm.password, supercellId: sellForm.supercellId };
+  try {
+    const res = await apiRequest('/products', 'POST', {
+      title: sellForm.title, price: Number(sellForm.price), description: sellForm.desc, image: sellForm.image, game: sellForm.game, category: sellForm.category, game_data: gameData
+    });
+    sellForm = { step: 1, game: '', category: '', image: null, title: '', desc: '', chars: {}, dataType: 'login', login: '', password: '', supercellId: '', price: '', agree: false };
+    toast('Товар создан! ID: #' + res.code, 'success');
+    await syncData();
+    go('product/' + res.id);
+  } catch (e) {
+    toast(e.message, 'error');
+    if(btn){ btn.innerText = 'РћРїСѓР±Р»РёРєРѕРІР°С‚СЊ'; btn.disabled = false; }
+  }
+}
+
+// ================= Р РћРЈРўРРќР“ Р Р—РђРџРЈРЎРљ =================
+async function screenForRoute(r){
+  if(r.path==='home') return homeScreen();
+  if(r.path==='sell') return sellScreen();
+  if(r.path==='chats') return chatsScreen();
+  if(r.path==='chat') return chatScreen(r.params[0]);
+  if(r.path==='profile') return profileScreen();
+  if(r.path==='editprofile') return editProfileScreen();
+  if(r.path==='settings') return settingsScreen();
+  if(r.path==='product') return productScreen(r.params[0]);
+  if(r.path==='order') return orderScreen(r.params[0]);
+  if(r.path==='seller') return sellerScreen(r.params[0]);
+  if(r.path==='admin') return adminDispatcher(r.params[0]||'', r.params[1]);
+  return '<div class="empty"><h3>404</h3></div>';
+}
+
+window.addEventListener('hashchange', render);
+window.addEventListener('load', async () => {
+  const token = getToken();
+  if(token){
+    try{
+      const r = await apiRequest('/auth/me');
+      currentUser = r.user;
+      await syncData();
+    }catch(e){ localStorage.removeItem('flayer_token'); }
+  }
+  render();
+});
+</script>
+</body>
+</html>
