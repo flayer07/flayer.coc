@@ -12,12 +12,11 @@ router.get('/', async (req, res) => {
 
 router.get('/code/:code', async (req, res) => {
   try {
-    const { rows } = await pool.query("SELECT * FROM products WHERE code=$1 AND status='active'", [req.params.code]);
-    if (!rows[0]) return res.status(404).json({ error: 'Не найден' });
+    const { rows } = await pool.query("SELECT * FROM products WHERE code=$1", [req.params.code]);
+    if (!rows[0]) return res.status(404).json({ error: 'Товар с таким ID не найден' });
     res.json(rows[0]);
-  } catch (e) { res.status(500).json({ error: 'Ошибка' }); }
+  } catch (e) { res.status(500).json({ error: 'Ошибка базы' }); }
 });
-
 router.get('/seller/:id', async (req, res) => {
   try {
     const { rows } = await pool.query("SELECT * FROM products WHERE seller_id=$1 AND status='active' ORDER BY created_at DESC", [req.params.id]);

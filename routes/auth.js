@@ -10,16 +10,15 @@ const { auth } = require('../middleware/auth');
 router.post('/register', async (req, res) => {
   const { login, name, password } = req.body;
   if (!login || !password) return res.status(400).json({ error: 'Логин и пароль обязательны' });
-
   try {
     const hash = await bcrypt.hash(password, 10);
     const id = 'u' + Date.now();
-    // ИСПРАВЛЕНО: last_login_change теперь Date.now()
     await pool.query(
       `INSERT INTO users (id, login, name, password_hash, created_at, role, last_login_change) VALUES ($1,$2,$3,$4,$5,'user',$6)`, 
       [id, login, name || ('Игрок_'+Math.floor(Math.random()*10000)), hash, Date.now(), Date.now()]
     );
-    const token = jwt.sign({ id, role: 'user' }, SECRET, { expiresIn: '7d' });
+    // Добавлен tv: 1
+    const token = jwt.sign({ id, role: 'user', tv: 1 }, SECRET, { expiresIn: '7d' });
     res.json({ token, user: { id, login, name: name || ('Игрок_'+Math.floor(Math.random()*10000)), balance: 0, role: 'user', avatar: null } });
   } catch (e) {
     if (e.code === '23505') return res.status(400).json({ error: 'Этот логин уже занят' });
@@ -31,7 +30,6 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
   const { login, password, pwd2 } = req.body;
   if (!login || !password) return res.status(400).json({ error: 'Введите логин и пароль' });
-
   try {
     const { rows } = await pool.query('SELECT * FROM users WHERE login=$1', [login]);
     const user = rows[0];
@@ -40,31 +38,26 @@ router.post('/login', async (req, res) => {
     if (user.role === 'admin') {
       const { rows: s1 } = await pool.query("SELECT value FROM settings WHERE key='admin_pwd1'");
       const { rows: s2 } = await pool.query("SELECT value FROM settings WHERE key='admin_pwd2'");
-      if (password !== s1[0]?.value || pwd2 !== s2[0]?.value) {
-        return res.status(400).json({ error: 'Неверные пароли администратора' });
-      }
+      if (password !== s1[0]?.value || pwd2 !== s2[0]?.value) return res.status(400).json({ error: 'Неверные пароли администратора' });
     } else if (user.role === 'flyer') {
       const { rows: s } = await pool.query("SELECT value FROM settings WHERE key='flyer_pwd'");
       if (password !== s[0]?.value) return res.status(400).json({ error: 'Неверный пароль Flyer' });
     } else {
-      if (!(await bcrypt.compare(password, user.password_hash))) {
-        return res.status(400).json({ error: 'Неверный логин или пароль' });
-      }
+      if (!(await bcrypt.compare(password, user.password_hash))) return res.status(400).json({ error: 'Неверный логин или пароль' });
     }
 
     if (user.is_blocked) return res.status(403).json({ error: 'Аккаунт заблокирован' });
     
-    const token = jwt.sign({ id: user.id, role: user.role }, SECRET, { expiresIn: '7d' });
+    // Добавлен tv
+    const token = jwt.sign({ id: user.id, role: user.role, tv: user.token_version }, SECRET, { expiresIn: '7d' });
     res.json({ token, user: { id: user.id, login: user.login, name: user.name, balance: user.balance, role: user.role, avatar: user.avatar } });
-  } catch (e) { 
-    res.status(500).json({ error: 'Ошибка сервера при входе' }); 
-  }
+  } catch (e) { res.status(500).json({ error: 'Ошибка сервера при входе' }); }
 });
 
 // 3. ПОЛУЧИТЬ СЕБЯ
 router.get('/me', auth, async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT id, login, name, balance, role, avatar, kyc_status, is_blocked, created_at, last_login_change FROM users WHERE id=$1', [req.user.id]);
+    const { rows } = await pool.query('SELECT id, login, name, balance, role, avatar, kyc_status, is_blocked, created_at, last_login_change, deals FROM users WHERE id=$1', [req.user.id]);
     if (!rows[0]) return res.status(404).json({ error: 'Не найден' });
     if (rows[0].is_blocked) return res.status(403).json({ error: 'Заблокирован' });
     res.json({ user: rows[0] });
@@ -108,9 +101,7 @@ router.post('/change-login', auth, async (req, res) => {
   const { newLogin } = req.body;
   try {
     const u = (await pool.query("SELECT last_login_change FROM users WHERE id=$1", [req.user.id])).rows[0];
-    if (Date.now() - Number(u.last_login_change) < 4 * 86400000) {
-      return res.status(400).json({ error: 'Смена логина доступна раз в 4 дня' });
-    }
+    if (Date.now() - Number(u.last_login_change) < 4 * 86400000) return res.status(400).json({ error: 'Смена логина доступна раз в 4 дня' });
     await pool.query("UPDATE users SET login=$1, last_login_change=$2 WHERE id=$3", [newLogin, Date.now(), req.user.id]);
     res.json({ ok: true });
   } catch (e) { 

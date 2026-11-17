@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
@@ -48,10 +48,13 @@ img{max-width:100%;display:block}
 
 .tb-home{display:flex;align-items:center;gap:10px}
 .brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:16px;color:var(--yellow);flex-shrink:0}
-.search-wrap{flex:1;position:relative;display:flex;align-items:center;min-width:0}
-.search-wrap .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-3);pointer-events:none;display:flex;line-height:0;z-index:1}
-.search-wrap input{padding:10px 40px 10px 38px;border-radius:999px;background:var(--surface-2);font-size:14px;min-width:0}
-.search-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:var(--yellow);color:#111;display:flex;align-items:center;justify-content:center;z-index:2}
+.search-wrap { flex: 1; position: relative; display: flex; align-items: center; background: var(--surface-2); border-radius: 999px; padding: 0 8px 0 14px; height: 42px; border: 1.5px solid transparent; transition: border-color 0.2s, background 0.2s; margin: 0 8px; }
+.search-wrap:focus-within { border-color: var(--yellow); background: var(--surface); }
+.search-wrap .ico { position: static; transform: none; margin-right: 8px; color: var(--text-3); }
+.search-wrap input { background: transparent; border: none; padding: 0; height: 100%; font-size: 14px; box-shadow: none; }
+.search-wrap input:focus { border-color: transparent; background: transparent; }
+.search-btn { background: var(--yellow); color: #111; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-left: 4px; border: none; transition: transform 0.1s; }
+.search-btn:active { transform: scale(0.9); }
 .tb-screen{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .tb-screen .title{flex:1;text-align:center;font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
@@ -78,6 +81,7 @@ img{max-width:100%;display:block}
 .empty p{font-size:13.5px;color:var(--text-2);max-width:260px}
 .empty-mini{text-align:center;padding:24px;color:var(--text-2);font-size:13px;background:var(--surface);border-radius:var(--r-m)}
 
+/* КАРТОЧКА ТОВАРА */
 .hero{position:relative;aspect-ratio:16/10;background:var(--surface-3);border-radius:var(--r-l);overflow:hidden;margin-bottom:14px}
 .hero img{width:100%;height:100%;object-fit:cover}
 .prod-title{font-size:20px;font-weight:800;margin-bottom:8px;line-height:1.3}
@@ -107,6 +111,7 @@ img{max-width:100%;display:block}
 .cta-fixed .price span{font-size:11px;color:var(--text-2)}
 .cta-fixed .fav{width:44px;height:44px;border-radius:12px;background:var(--surface-3);color:var(--text-2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 
+/* ЧАТЫ */
 .chat-list{display:flex;flex-direction:column;gap:2px}
 .chat-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;cursor:pointer;transition:background .2s}
 .chat-row:active{background:var(--surface-2)}
@@ -118,6 +123,7 @@ img{max-width:100%;display:block}
 .chat-time{font-size:11.5px;color:var(--text-3);flex-shrink:0;margin-left:8px}
 .chat-preview{font-size:13.5px;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* ВНУТРИ ЧАТА */
 .chat-header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);position:sticky;top:0;z-index:10;border-bottom:1px solid var(--border)}
 .chat-header-ava{width:36px;height:36px;border-radius:50%;background:var(--surface-3);overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--yellow);flex-shrink:0}
 .chat-header-ava img{width:100%;height:100%;object-fit:cover}
@@ -136,11 +142,13 @@ img{max-width:100%;display:block}
 .msg-bubble.them .msg-meta{color:var(--text-3)}
 .msg-check{width:14px;height:14px;display:flex;align-items:center;justify-content:center}
 
+/* ЧАТ ИНПУТ */
 .chat-input-wrap{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--bg);padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);z-index:50}
 .chat-input-box{display:flex;gap:8px;align-items:center;background:var(--surface-2);border-radius:24px;padding:4px 6px}
 .chat-input-box input{border:none;background:transparent;padding:10px 8px;flex:1;font-size:15px;min-width:0}
 .chat-input-box .send-btn{width:36px;height:36px;border-radius:50%;background:var(--yellow);color:#111;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 
+/* ПРОФИЛЬ ПРОДАВЦА */
 .profile-seller-hero{background:linear-gradient(180deg,rgba(245,158,11,0.08) 0%,var(--bg) 100%);border-radius:20px;padding:24px 20px;display:flex;flex-direction:column;align-items:center;margin-bottom:20px;border:1px solid rgba(245,158,11,0.1);position:relative}
 .profile-seller-ava{width:80px;height:80px;border-radius:50%;border:3px solid var(--yellow);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:var(--yellow);margin-bottom:12px;overflow:hidden}
 .profile-seller-ava img{width:100%;height:100%;object-fit:cover}
@@ -263,174 +271,60 @@ img{max-width:100%;display:block}
 .step-block .txt b{display:block;margin-bottom:2px;font-size:13.5px}
 .step-block .txt span{color:var(--text-2)}
 .guarantee-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(34,197,94,.15),rgba(59,130,246,.1));border:1px solid rgba(34,197,94,.3);color:var(--green);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:12px}
-/* ================= РќРћР’Р«Р™ РЎРўРР›Р¬ Р§РђРўРђ ================= */
-.chat-container {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-  background: var(--bg);
-}
 
-.chat-header-new {
-  padding: 10px 14px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  padding-top: calc(10px + env(safe-area-inset-top));
-}
+/* НОВЫЙ ДИЗАЙН ЧАТА */
+.chat-screen-wrapper { position: fixed; inset: 0; background: var(--bg); z-index: 100; display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; height: 100dvh; }
+.chat-header-new { height: 75px; padding: 10px 15px; display: flex; align-items: center; gap: 12px; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.chat-header-new .avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--surface-3); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--yellow); }
+.chat-header-new .user { flex: 1; min-width: 0; }
+.chat-header-new .user h3 { font-size: 15px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-header-new .user p { color: var(--green); font-size: 12px; margin-top: 2px; }
+.chat-header-new .order-btn { background: var(--surface-3); color: var(--text-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; cursor: pointer; font-size: 12px; font-weight: 700; }
+.chat-messages-new { flex: 1; overflow-y: auto; padding: 18px 13px; display: flex; flex-direction: column; gap: 12px; }
+.chat-messages-new .date { text-align: center; font-size: 11px; color: var(--text-3); margin: 10px; }
+.msg-new { max-width: 80%; display: flex; flex-direction: column; gap: 4px; animation: appear .25s ease; }
+@keyframes appear { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.msg-new.left { align-self: flex-start; }
+.msg-new.right { align-self: flex-end; }
+.msg-new .bubble { background: var(--surface-2); padding: 10px 14px; border-radius: 15px 15px 15px 4px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; color: var(--text); }
+.msg-new.right .bubble { background: var(--yellow); color: #111418; border-radius: 15px 15px 4px 15px; }
+.msg-new.sys { align-self: center; max-width: 90%; }
+.msg-new.sys .bubble { background: var(--surface-3); color: var(--text-2); font-size: 12px; font-style: italic; border-radius: 10px; text-align: center; }
+.msg-new .time { color: var(--text-3); font-size: 10px; align-self: flex-end; }
+.msg-new.right .time { color: rgba(0,0,0,0.5); }
+.msg-new .chat-image { max-width: 230px; max-height: 230px; display: block; border-radius: 10px; object-fit: cover; }
+.chat-bottom-new { padding: 12px; background: var(--surface); border-top: 1px solid var(--border); padding-bottom: max(12px, env(safe-area-inset-bottom)); flex-shrink: 0; }
+.chat-input-area { display: flex; align-items: center; gap: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 15px; padding: 6px 10px; }
+.chat-input-area input[type="text"] { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: var(--text); padding: 10px 0; font-size: 14px; }
+.chat-input-area .attach { font-size: 22px; color: var(--text-2); cursor: pointer; }
+.chat-input-area .send-btn { width: 40px; height: 40px; background: var(--yellow); border: none; color: #111; border-radius: 12px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.msg-check { color: var(--blue); letter-spacing: -2px; margin-left: 4px; }
+/* Экран заказа */
+.order-screen-new { position: absolute; inset: 0; background: var(--bg); z-index: 200; display: none; flex-direction: column; overflow-y: auto; }
+.order-screen-new.show { display: flex; }
+.order-header-new { padding: 20px; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid var(--border); }
+.order-header-new button { background: transparent; border: none; color: var(--text); font-size: 24px; cursor: pointer; }
+.order-content-new { padding: 20px; }
+.order-product-new { background: var(--surface); padding: 15px; border-radius: 15px; margin-bottom: 25px; border: 1px solid var(--border); }
+.order-product-new img { width: 100%; height: 180px; object-fit: cover; border-radius: 10px; margin-bottom: 15px; }
+.order-info-new p { color: var(--text-2); font-size: 12px; margin-bottom: 5px; text-transform: uppercase; font-weight: 700; }
+.order-info-new h3 { font-size: 15px; color: var(--text); margin-bottom: 15px; }
+.order-action-btn { width: 100%; padding: 15px; border-radius: 12px; border: none; margin-top: 12px; font-size: 14px; font-weight: bold; cursor: pointer; }
+.order-action-btn.confirm { background: var(--green); color: #fff; }
+.order-action-btn.dispute { background: rgba(239,68,68,.15); color: var(--red); }
+.order-action-btn.support { background: var(--surface-3); color: var(--text); }
 
-.chat-header-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--surface-3);
-  object-fit: cover;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--yellow);
-}
+/* Мигающая точка онлайна */
+.blinking-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; display: inline-block; box-shadow: 0 0 8px var(--green); animation: blink 1.5s infinite; margin-right: 4px; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-.chat-header-info { flex: 1; min-width: 0; }
-.chat-header-name { font-size: 15px; font-weight: 700; }
-.chat-header-status { font-size: 12px; color: var(--green); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
-.chat-header-status::before { content: 'в—Џ'; font-size: 10px; }
+/* Красивые рамки для сообщений */
+.msg-new .bubble { border: 1px solid rgba(255,255,255,0.08); }
+.msg-new.right .bubble { border: 1px solid rgba(0,0,0,0.1); }
 
-.chat-header-btn {
-  background: var(--surface-3);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 14px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.chat-header-btn:active { background: var(--border); }
+/* Бейджик непрочитанных в списке чатов */
+.unread-badge { background: var(--yellow); color: #111; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 10px; margin-left: 6px; display: inline-block; vertical-align: middle; }
 
-.chat-messages-area {
-  flex: 1;
-  overflow-y: auto;
-  padding: 18px 13px 100px 13px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.msg-date { text-align: center; font-size: 11px; color: var(--text-3); margin: 10px 0; font-weight: 600; }
-
-.msg-row { max-width: 85%; display: flex; flex-direction: column; gap: 4px; animation: msgAppear .25s ease; }
-@keyframes msgAppear { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-.msg-row.left { align-self: flex-start; }
-.msg-row.right { align-self: flex-end; }
-
-.msg-bubble-new {
-  padding: 12px 15px;
-  border-radius: 16px 16px 16px 4px;
-  font-size: 14px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-.msg-row.right .msg-bubble-new {
-  background: var(--yellow);
-  color: #111;
-  border-radius: 16px 16px 4px 16px;
-  border: none;
-}
-
-.msg-time-new {
-  font-size: 10px;
-  color: var(--text-3);
-  align-self: flex-end;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.msg-row.right .msg-time-new { color: rgba(0, 0, 0, 0.5); }
-
-.msg-check { color: #111; font-weight: 900; letter-spacing: -2px; padding-right: 3px; }
-
-.chat-bottom-bar {
-  padding: 12px;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  padding-bottom: calc(12px + env(safe-area-inset-bottom));
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 480px;
-  z-index: 50;
-}
-
-.chat-input-box-new {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 6px 12px;
-}
-
-.chat-input-box-new input[type="text"] {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: var(--text);
-  padding: 10px 0;
-  font-size: 14px;
-}
-
-.chat-attach-icon {
-  font-size: 20px;
-  color: var(--yellow);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-}
-
-.chat-send-btn {
-  width: 40px;
-  height: 40px;
-  background: var(--yellow);
-  border: none;
-  color: #111;
-  border-radius: 12px;
-  font-size: 18px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* РџР»Р°С€РєР° РґРµР№СЃС‚РІРёСЏ РЅР°Рґ РІРІРѕРґРѕРј (РџРµСЂРµРґР°С‚СЊ С‚РѕРІР°СЂ) */
-.chat-action-sticky {
-  padding: 0 12px 12px 12px;
-  background: var(--surface);
-  position: fixed;
-  bottom: calc(68px + env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 480px;
-  z-index: 49;
-}
 
 </style>
 </head>
@@ -554,8 +448,8 @@ async function syncData(){
 }
 
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>new Intl.NumberFormat('ru-RU').format(Math.round(n||0))+' в‚Ѕ';
-const tAgo=t=>{const m=Math.floor((Date.now()-t)/60000);if(m<1)return'С‚РѕР»СЊРєРѕ С‡С‚Рѕ';if(m<60)return m+' РјРёРЅ';const h=Math.floor(m/60);if(h<24)return h+' С‡';return new Date(t).toLocaleDateString()};
+const fmt=n=>new Intl.NumberFormat('ru-RU').format(Math.round(n||0))+' ₽';
+const tAgo=t=>{const m=Math.floor((Date.now()-t)/60000);if(m<1)return'только что';if(m<60)return m+' мин';const h=Math.floor(m/60);if(h<24)return h+' ч';return new Date(t).toLocaleDateString()};
 
 function toast(msg,type){
   const el=document.createElement('div');
@@ -604,17 +498,18 @@ function renderTopbar(r){
   const tb=document.getElementById('topbar');
   if(r.path==='sell'||r.path==='chat'||r.path==='admin'){tb.innerHTML='';return}
   if(r.path==='home'){
-    tb.innerHTML='<div class="tb-home"><div class="brand">'+I.shield+'<span>Flayer</span></div><div class="search-wrap"><span class="ico">'+I.search+'</span><input id="search-input" placeholder="РџРѕРёСЃРє: @Р»РѕРіРёРЅ РёР»Рё #ID" value="'+esc(STORE.ui.search)+'" onkeydown="if(event.key===\'Enter\')manualSearch()"><button class="search-btn" id="search-btn" onclick="manualSearch()">'+I.search+'</button></div><button class="ib" onclick="toast(\'РЎРєРѕСЂРѕ\',\'info\')">'+I.bell+'</button></div>';
+    tb.innerHTML='<div class="tb-home"><div class="brand">'+I.shield+'<span>Flayer</span></div><div class="search-wrap"><span class="ico">'+I.search+'</span><input id="search-input" placeholder="Поиск: @логин или #ID" value="'+esc(STORE.ui.search)+'" onkeydown="if(event.key===\'Enter\')manualSearch()"><button class="search-btn" id="search-btn" onclick="manualSearch()">'+I.search+'</button></div></div>';
+
     return;
   }
   let title='Flayer';
-  if(r.path==='settings')title='РќР°СЃС‚СЂРѕР№РєРё';
-  if(r.path==='seller')title='РџСЂРѕС„РёР»СЊ РїСЂРѕРґР°РІС†Р°';
-  if(r.path==='order')title='Р”РµС‚Р°Р»Рё Р·Р°РєР°Р·Р°';
-  if(r.path==='editprofile')title='Р РµРґР°РєС‚РёСЂРѕРІР°С‚СЊ РїСЂРѕС„РёР»СЊ';
+  if(r.path==='settings')title='Настройки';
+  if(r.path==='seller')title='Профиль продавца';
+  if(r.path==='order')title='Детали заказа';
+  if(r.path==='editprofile')title='Редактировать профиль';
   
   if(r.path==='profile'){
-    tb.innerHTML='<div class="tb-screen"><button class="ib" onclick="goBack()">'+I.back+'</button><div class="title">РџСЂРѕС„РёР»СЊ</div><button class="ib" onclick="go(\'settings\')">'+I.set+'</button></div>';
+    tb.innerHTML='<div class="tb-screen"><button class="ib" onclick="goBack()">'+I.back+'</button><div class="title">Профиль</div><button class="ib" onclick="go(\'settings\')">'+I.set+'</button></div>';
   }else{
     tb.innerHTML='<div class="tb-screen"><button class="ib" onclick="goBack()">'+I.back+'</button><div class="title">'+title+'</div><div style="width:40px"></div></div>';
   }
@@ -629,7 +524,7 @@ async function renderView(r){
     v.scrollTop=0;
   }catch(e){
     console.error(e);
-    v.innerHTML='<div class="empty"><h3>Ошибка</h3><p>'+(e.message||'РџСЂРѕРІРµСЂСЊС‚Рµ СЃРѕРµРґРёРЅРµРЅРёРµ')+'</p><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="location.reload()">РћР±РЅРѕРІРёС‚СЊ</button></div>';
+    v.innerHTML='<div class="empty"><h3>Ошибка</h3><p>'+(e.message||'Проверьте соединение')+'</p><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="location.reload()">Обновить</button></div>';
   }
 }
 
@@ -637,70 +532,82 @@ function renderNav(r){
   const nav=document.getElementById('nav');
   if(r.path==='chat'||r.path==='sell'||r.path==='admin'){nav.innerHTML='';return}
   nav.innerHTML=
-  '<button class="tab '+(r.path==='home'?'active':'')+'" onclick="go(\'home\')"><div class="tab-ic">'+I.home+'</div><span>Р“Р»Р°РІРЅР°СЏ</span></button>'+
-  '<button class="tab" onclick="openSafetyModal()"><div class="tab-ic">'+I.lock+'</div><span>Р‘РµР·РѕРїР°СЃРЅРѕСЃС‚СЊ</span></button>'+
-  '<button class="tab middle '+(r.path==='sell'?'active':'')+'" onclick="go(\'sell\')"><div class="tab-ic">'+I.plus+'</div><span style="margin-top:4px">РџСЂРѕРґР°С‚СЊ</span></button>'+
-  '<button class="tab '+(r.path==='chats'?'active':'')+'" onclick="go(\'chats\')"><div class="tab-ic">'+I.chat+'</div>'+(globalChats.length?'<span class="badge">'+globalChats.length+'</span>':'')+'<span>Р§Р°С‚С‹</span></button>'+
-  '<button class="tab '+(r.path==='profile'?'active':'')+'" onclick="go(\'profile\')"><div class="tab-ic">'+I.user+'</div><span>РџСЂРѕС„РёР»СЊ</span></button>';
+  '<button class="tab '+(r.path==='home'?'active':'')+'" onclick="go(\'home\')"><div class="tab-ic">'+I.home+'</div><span>Главная</span></button>'+
+  '<button class="tab" onclick="openSafetyModal()"><div class="tab-ic">'+I.lock+'</div><span>Безопасность</span></button>'+
+  '<button class="tab middle '+(r.path==='sell'?'active':'')+'" onclick="go(\'sell\')"><div class="tab-ic">'+I.plus+'</div><span style="margin-top:4px">Продать</span></button>'+
+  '<button class="tab '+(r.path==='chats'?'active':'')+'" onclick="go(\'chats\')"><div class="tab-ic">'+I.chat+'</div>'+(globalChats.length?'<span class="badge">'+globalChats.length+'</span>':'')+'<span>Чаты</span></button>'+
+  '<button class="tab '+(r.path==='profile'?'active':'')+'" onclick="go(\'profile\')"><div class="tab-ic">'+I.user+'</div><span>Профиль</span></button>';
 }
 
 let authTab='login';
 function authScreen(){
-  // Сохранённые аккаунты
-  const saved = getAccounts();
-  let savedHtml = '';
-  if(saved.length > 0) {
-    savedHtml = '<div style="margin-bottom:20px"><div style="font-size:12px;color:var(--text-2);margin-bottom:8px;text-align:center">Сохранённые аккаунты</div>' + 
-      saved.map(a => `<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="switchAccount('${a.user.id}')">
-        <div style="width:40px;height:40px;border-radius:50%;background:var(--yellow);color:#111;display:flex;align-items:center;justify-content:center;font-weight:800">${esc(a.user.name[0])}</div>
-        <div style="flex:1"><b>${esc(a.user.name)}</b><div style="font-size:12px;color:var(--text-2)">@${esc(a.user.login)}</div></div>
-        <div style="color:var(--yellow)">${I.chev}</div>
-      </div>`).join('') + '</div>';
-  }
-
   const tabs='<div class="auth-tabs"><button class="'+(authTab==='login'?'on':'')+'" onclick="authTab=\'login\';render()">Вход</button><button class="'+(authTab==='register'?'on':'')+'" onclick="authTab=\'register\';render()">Регистрация</button></div>';
-
-  let form='';
-  if(authTab==='login'){
-    form='<form id="auth-form-login" onsubmit="doLogin(event);return false;"><div style="margin-bottom:10px">Логин</div><input id="a-log" type="text" placeholder="Ваш логин" required autofocus><div style="margin-bottom:10px">Пароль</div><input id="a-pwd" type="password" placeholder="Ваш пароль" required><div id="a-err" style="color:var(--red);font-size:12px;margin-bottom:10px;min-height:16px"></div><button class="btn btn-primary btn-full" type="submit">Войти</button><p style="margin-top:10px;font-size:12px;color:var(--text-3)">Нет аккаунта? <span style="color:var(--yellow);cursor:pointer" onclick="authTab=\'register\';render()">Зарегистрироваться</span></p></form>';
-  } else {
-    form='<form id="auth-form-register" onsubmit="doRegister(event);return false;"><div style="margin-bottom:10px">Логин</div><input id="a-log" type="text" placeholder="Придумайте логин" required autofocus><div style="margin-bottom:10px">Имя</div><input id="a-name" type="text" placeholder="Ваше имя или ник" required><div style="margin-bottom:10px">Пароль</div><input id="a-pwd" type="password" placeholder="Придумайте пароль" required><div style="margin-bottom:10px">Повторите пароль</div><input id="a-pwd2" type="password" placeholder="Ещё раз пароль" required><div id="a-err" style="color:var(--red);font-size:12px;margin-bottom:10px;min-height:16px"></div><button class="btn btn-primary btn-full" type="submit">Создать аккаунт</button><p style="margin-top:10px;font-size:12px;color:var(--text-3)">Есть аккаунт? <span style="color:var(--yellow);cursor:pointer" onclick="authTab=\'login\';render()">Войти</span></p></form>';
-  }
-
-  return '<div class="auth-wrap"><div class="auth-logo"><div class="shield">'+I.shieldBig+'</div><h1>Flayer</h1></div>'+savedHtml+tabs+form+'</div>';
+  let form=authTab==='login'
+    ?'<div class="auth-form"><div class="field"><label>Логин</label><input id="a-log" placeholder="Логин"></div><div class="field"><label>Пароль</label><input id="a-pwd" type="password" placeholder="••••••"></div><div class="field" id="pwd2" style="display:none"><label>Пароль 2 (Админ)</label><input id="a-pwd2" type="password" placeholder="••••••"></div><div class="err" id="a-err"></div><button class="btn btn-primary btn-full" onclick="doLogin(event)">Войти</button></div>'
+    :'<div class="auth-form"><div class="field"><label>Логин</label><input id="a-log" placeholder="my_login"></div><div class="field"><label>Имя</label><input id="a-name" placeholder="Ваше имя"></div><div class="field"><label>Пароль</label><input id="a-pwd" type="password" placeholder="••••••"></div><div class="field"><label>Повтор</label><input id="a-pwd2" type="password" placeholder="••••••"></div><div class="err" id="a-err"></div><button class="btn btn-primary btn-full" onclick="doRegister(event)">Создать</button></div>';
+  return '<div class="auth-wrap"><div class="auth-logo"><div class="shield">'+I.shieldBig+'</div><h1>Flayer</h1></div>'+tabs+form+'</div>';
 }
 async function doLogin(e){
   const b=e.target;const l=document.getElementById('a-log').value.trim();const p=document.getElementById('a-pwd').value;const p2=(document.getElementById('a-pwd2')||{}).value||'';const err=document.getElementById('a-err');
   if(!l||!p)return;
+  if(l==='admin'&&!p2){document.getElementById('pwd2').style.display='block';return}
   b.innerHTML='<div class="spinner"></div>';b.disabled=true;
   try{const r=await apiRequest('/auth/login','POST',{login:l,password:p,pwd2:p2});localStorage.setItem('flayer_token',r.token);currentUser=r.user;saveAccount(currentUser, r.token);await syncData();location.hash=r.user.role==='admin'?'#/admin':'#/home';render()}
   catch(ex){err.innerText=ex.message;b.innerText='Войти';b.disabled=false}
 }
-
 async function doRegister(e){
   const b=e.target;const l=document.getElementById('a-log').value.trim();const n=document.getElementById('a-name').value.trim();const p=document.getElementById('a-pwd').value;const p2=document.getElementById('a-pwd2').value;const err=document.getElementById('a-err');
   if(p!==p2){err.innerText='Пароли не совпадают';return}
   b.innerHTML='<div class="spinner"></div>';b.disabled=true;
   try{const r=await apiRequest('/auth/register','POST',{login:l,name:n,password:p});localStorage.setItem('flayer_token',r.token);currentUser=r.user;saveAccount(currentUser, r.token);await syncData();location.hash='#/home';render()}
-  catch(ex){err.innerText=ex.message;b.innerText='Создать аккаунт';b.disabled=false}
+  catch(ex){err.innerText=ex.message;b.innerText='Создать';b.disabled=false}
 }
-function logout(){
-  // Выход из аккаунта (токен и аккаунты в localStorage не удаляются!)
-  localStorage.removeItem('flayer_token');
-  currentUser=null;
-  location.hash='#/';
-  render();
+function logout(){localStorage.removeItem('flayer_token');currentUser=null;location.hash='#/';render()}
+function logoutAll(){
+  if(confirm('Выйти со всех аккаунтов на этом устройстве?')){
+    localStorage.removeItem('flayer_accounts');
+    localStorage.removeItem('flayer_token');
+    currentUser = null;
+    location.hash = '#/';
+    render();
+    toast('Вы вышли со всех аккаунтов', 'info');
+  }
 }
 function homeScreen(){
-  const q=STORE.ui.search.toLowerCase();
-  let myProds=globalProducts.filter(p=>p.seller_id===currentUser.id);
-  let flyerProds=globalProducts.filter(p=>p.seller_id==='flyer_id'||p.seller_id==='flyer');
-  if(q){myProds=myProds.filter(p=>p.title.toLowerCase().includes(q)||String(p.code).includes(q));flyerProds=flyerProds.filter(p=>p.title.toLowerCase().includes(q)||String(p.code).includes(q))}
-  let h='<div class="live-stats"><span>📦 <b>1320</b> товаров</span><span><b>34700+</b> покупок</span></div>';
-  if(myProds.length){h+='<div class="section-title">'+I.tag+'<span>Мои товары</span></div><div class="grid">'+myProds.map(productCard).join('')+'</div>'}
-  h+='<div class="section-title">'+I.shop+'<span>Flyer Shop</span></div>';
-  if(flyerProds.length)h+='<div class="grid">'+flyerProds.map(productCard).join('')+'</div>';
-  else h+='<div class="empty-mini">Нет товаров</div>';
+  // Очищаем старый интервал, если он был
+  if(window.onlineInterval) clearInterval(window.onlineInterval);
+
+  const q = STORE.ui.search.toLowerCase();
+  let myProds = globalProducts.filter(p => p.seller_id === currentUser.id);
+  let flyerProds = globalProducts.filter(p => p.seller_id === 'flyer_id' || p.seller_id === 'flyer');
+  
+  if(q){
+    myProds = myProds.filter(p => p.title.toLowerCase().includes(q) || String(p.code).includes(q));
+    flyerProds = flyerProds.filter(p => p.title.toLowerCase().includes(q) || String(p.code).includes(q));
+  }
+  
+  let h = '<div class="live-stats"><span><span class="blinking-dot"></span> <b id="online-count">847</b> онлайн</span><span><b>34700+</b> юзеров</span></div>';
+  
+  if(myProds.length) h += '<div class="section-title">'+I.tag+'<span>Мои товары</span></div><div class="grid">'+myProds.map(productCard).join('')+'</div>';
+  h += '<div class="section-title">'+I.shop+'<span>Flyer Shop</span></div>';
+  h += flyerProds.length ? '<div class="grid">'+flyerProds.map(productCard).join('')+'</div>' : '<div class="empty-mini">Товаров нет</div>';
+  
+  // Запускаем изменение онлайна каждые 3 секунды
+  setTimeout(() => {
+    window.onlineInterval = setInterval(() => {
+      const el = document.getElementById('online-count');
+      if(!el) { clearInterval(window.onlineInterval); return; }
+      let current = parseInt(el.innerText);
+      // Меняем от -5 до +5
+      let change = Math.floor(Math.random() * 11) - 5;
+      let newVal = current + change;
+      // Держим в районе 800-900
+      if(newVal < 800) newVal += 15;
+      if(newVal > 900) newVal -= 15;
+      el.innerText = newVal;
+    }, 3000);
+  }, 100);
+
   return h;
 }
 function productCard(p){
@@ -708,26 +615,55 @@ function productCard(p){
   const idBadge = p.code ? '<div style="position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,0.7);color:#fff;font-size:11px;font-weight:700;padding:3px 6px;border-radius:6px;backdrop-filter:blur(4px)">#'+p.code+'</div>' : '';
   return '<div class="pcard" onclick="go(\'product/'+p.id+'\')"><div class="pcard-photos"><div class="pcard-slide"><img src="'+img+'"></div>'+idBadge+'</div><div class="pcard-body"><div class="pcard-title">'+esc(p.title)+'</div><div class="pcard-price"><b>'+fmt(p.price)+'</b></div><div class="pcard-seller"><span>'+(p.seller_id==='flyer_id'?'Flyer':esc(p.seller_name||'Продавец'))+'</span></div></div></div>';
 }
+// Удаляет автоматический поиск, теперь только по кнопке или Enter
+
 async function manualSearch(){
   const input = document.getElementById('search-input');
   const btn = document.getElementById('search-btn');
   const val = input.value.trim();
   if(!val) return;
+
   btn.innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px;border-top-color:#111;margin:0"></div>';
   btn.disabled = true;
+
   try {
-    if(/^\d{6}$/.test(val)||/^#\d{6}$/.test(val)){
-      const code=val.replace('#','');
-      const p=await apiRequest('/products/code/'+code);
-      if(p){ go('product/'+p.id); input.value=''; STORE.ui.search=''; }
-    }else if(val.startsWith('@')){
-      const login=val.slice(1);
-      const u=await apiRequest('/auth/find/'+login);
-      if(u){ go('seller/'+u.id); input.value=''; STORE.ui.search=''; }
-    }else{ STORE.ui.search=val; renderView(getRoute()); }
-  } catch(e) { toast(e.message || 'РќРµ РЅР°Р№РґРµРЅРѕ', 'error'); } 
-  finally { btn.innerHTML = I.search; btn.disabled = false; }
+    // Поиск по коду (6 цифр, можно с решеткой)
+    if(/^#?\d{6}$/.test(val)){
+      const code = val.replace('#','').trim();
+      const p = await apiRequest('/products/code/'+code);
+      if(p){
+        // ВАЖНО: добавляем товар в кэш, если его там нет!
+        if(!globalProducts.find(x => x.id === p.id)) globalProducts.push(p);
+        go('product/'+p.id);
+        input.value='';
+        STORE.ui.search='';
+      }
+    } 
+    // Поиск по логину
+    else if(val.startsWith('@')){
+      const login = val.slice(1).trim();
+      const u = await apiRequest('/auth/find/'+login);
+      if(u){
+        go('seller/'+u.id);
+        input.value='';
+        STORE.ui.search='';
+      }
+    } 
+    // Обычный текстовый поиск
+    else {
+      STORE.ui.search = val;
+      renderView(getRoute());
+    }
+  } catch(e) {
+    toast(e.message || 'Не найдено', 'error');
+  } finally {
+    btn.innerHTML = I.search;
+    btn.disabled = false;
+  }
 }
+
+
+
 async function sellerScreen(id){
   if(!id)return '<div class="empty"><h3>Ошибка</h3></div>';
   try{
@@ -735,97 +671,143 @@ async function sellerScreen(id){
     const prods=await apiRequest('/products/seller/'+id);
     const u=data.user;const st=data.stats;
     const days=Math.floor((Date.now()-Number(u.created_at))/86400000);
+    
     return `
     <div class="profile-seller-hero">
         <div class="profile-seller-ava">${u.avatar?'<img src="'+u.avatar+'">':esc(u.name[0])}</div>
         <div class="profile-seller-name">${esc(u.name)}</div>
-        <div class="profile-seller-login">@${esc(u.login)} В· ${days} РґРЅ.</div>
+        <div class="profile-seller-login">@${esc(u.login)} · ${days} дн.</div>
         <div class="profile-seller-stats">
-            <div><b>${st.rating}</b><span>Р РµР№С‚РёРЅРі</span></div>
-            <div><b>${st.dealsCount}</b><span>РЎРґРµР»РѕРє</span></div>
-            <div><b>${st.successRate}%</b><span>РЈСЃРїРµС…</span></div>
+            <div><b>${st.rating}</b><span>Рейтинг</span></div>
+            <div><b>${st.dealsCount}</b><span>Сделок</span></div>
+            <div><b>${st.successRate}%</b><span>Успех</span></div>
         </div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-weight:800;font-size:16px">
-        ${I.pack} РўРѕРІР°СЂС‹ <span style="margin-left:auto;color:var(--text-3);font-size:13px">${prods.length}</span>
+        ${I.pack} Товары <span style="margin-left:auto;color:var(--text-3);font-size:13px">${prods.length}</span>
     </div>
-    ${prods.length?'<div class="grid">'+prods.map(productCard).join('')+'</div>':'<div class="empty-mini">РќРµС‚ С‚РѕРІР°СЂРѕРІ</div>'}`;
-  }catch(e){return '<div class="empty"><h3>РџСЂРѕС„РёР»СЊ РЅРµ РЅР°Р№РґРµРЅ</h3></div>'}
+    ${prods.length?'<div class="grid">'+prods.map(productCard).join('')+'</div>':'<div class="empty-mini">Нет товаров</div>'}`;
+  }catch(e){return '<div class="empty"><h3>Профиль не найден</h3></div>'}
 }
+
 function productScreen(id){
-  const p=globalProducts.find(x=>x.id===id);if(!p)return '<div class="empty"><h3>РќРµ РЅР°Р№РґРµРЅ</h3></div>';
-  const img=p.image||'';
-  const isOwn=p.seller_id===currentUser.id;
+  const p = globalProducts.find(x => x.id === id);
+  if(!p) return '<div class="empty"><div class="ico">'+I.pack+'</div><h3>Товар не найден</h3><p>Возможно, он уже продан или удален продавцом</p></div>';
+  
+  const isOwn = p.seller_id === currentUser.id;
+  const isSold = p.status === 'sold';
+  const isArchived = p.status === 'archived';
+  const img = p.image || '';
+  
+  // Блок кнопки внизу
+  let ctaButton = '';
+  if(isSold || isArchived) {
+    ctaButton = '<button class="btn btn-ghost btn-sm" disabled>❌ Товар уже продан</button>';
+  } else if(isOwn) {
+    ctaButton = '<button class="btn btn-ghost btn-sm" disabled>Ваш товар</button>';
+  } else {
+    ctaButton = '<button class="btn btn-primary btn-sm" onclick="openBuyModal(\''+p.id+'\')">Купить</button>';
+  }
+  
   return '<div class="hero"><div style="width:100%;height:100%;overflow:hidden"><img src="'+img+'" style="width:100%;height:100%;object-fit:cover"></div></div>'+
   '<div class="prod-title">'+esc(p.title)+'</div>'+
   '<div class="prod-price"><b>'+fmt(p.price)+'</b></div>'+
-  '<div class="prod-id" onclick="navigator.clipboard.writeText(\''+p.code+'\');toast(\'РЎРєРѕРїРёСЂРѕРІР°РЅРѕ\')"><span style="color:var(--text-2)">ID:</span> <span class="val">'+p.code+'</span> '+I.copy+'</div>'+
-  '<div class="data-locked"><b>'+I.lock+' Р”Р°РЅРЅС‹Рµ С‚РѕРІР°СЂР°</b><p>РЎРєСЂС‹С‚С‹ РґРѕ РѕРїР»Р°С‚С‹. РћС‚РєСЂРѕСЋС‚СЃСЏ РІ В«Р”РµС‚Р°Р»СЏС… Р·Р°РєР°Р·Р°В».</p></div>'+
-  '<div class="safety" onclick="openSafetyModal()"><div class="ico">'+I.shield+'</div><div><b>Р‘РµР·РѕРїР°СЃРЅР°СЏ СЃРґРµР»РєР°</b><span>Р“Р°СЂР°РЅС‚РёСЏ РІРѕР·РІСЂР°С‚Р°. РќРµ РїРµСЂРµРІРѕРґРёС‚Рµ РґРµРЅСЊРіРё РІРЅРµ РїР»Р°С‚С„РѕСЂРјС‹.</span></div></div>'+
-  '<div class="seller-card" onclick="go(\'seller/'+p.seller_id+'\')"><div class="head"><div class="ava">'+(p.seller_id==='flyer_id'?I.shop:I.user)+'</div><div style="flex:1;min-width:0"><h4>'+(p.seller_id==='flyer_id'?'Flyer Shop':'Продавец')+'</h4><div class="sub">'+(p.seller_id==='flyer_id'?'РћС„РёС†РёР°Р»СЊРЅС‹Р№ РјР°РіР°Р·РёРЅ':'0 СЃРґРµР»РѕРє')+'</div></div><div class="chev">'+I.chev+'</div></div></div>'+
-  '<div class="desc"><b>РћРїРёСЃР°РЅРёРµ</b>'+esc(p.description||'Продавец РЅРµ РґРѕР±Р°РІРёР» РѕРїРёСЃР°РЅРёРµ')+'</div>'+
-  '<div class="cta-fixed"><div class="price"><b>'+fmt(p.price)+'</b><span>0% РєРѕРјРёСЃСЃРёРё</span></div>'+
-  (isOwn?'<button class="btn btn-ghost btn-sm" disabled>Р’Р°С€ С‚РѕРІР°СЂ</button>':'<button class="btn btn-primary btn-sm" onclick="openBuyModal(\''+p.id+'\')">РљСѓРїРёС‚СЊ</button>')+
-  '</div>';
+  '<div class="prod-id" onclick="navigator.clipboard.writeText(\''+p.code+'\');toast(\'Скопировано\')"><span style="color:var(--text-2)">ID:</span> <span class="val">'+p.code+'</span> '+I.copy+'</div>'+
+  '<div class="data-locked"><b>'+I.lock+' Данные товара</b><p>Скрыты до оплаты. Откроются в «Деталях заказа».</p></div>'+
+  '<div class="safety" onclick="openSafetyModal()"><div class="ico">'+I.shield+'</div><div><b>Безопасная сделка</b><span>Гарантия возврата. Не переводите деньги вне платформы.</span></div></div>'+
+  '<div class="seller-card" onclick="go(\'seller/'+p.seller_id+'\')"><div class="head"><div class="ava">'+(p.seller_id==='flyer_id'?I.shop:I.user)+'</div><div style="flex:1;min-width:0"><h4>'+(p.seller_id==='flyer_id'?'Flyer Shop':esc(p.seller_name||'Продавец'))+'</h4><div class="sub">'+(p.seller_id==='flyer_id'?'Официальный магазин':'Нажмите чтобы открыть профиль')+'</div></div><div class="chev">'+I.chev+'</div></div></div>'+
+  '<div class="desc"><b>Описание</b>'+esc(p.description||'Продавец не добавил описание')+'</div>'+
+  '<div class="cta-fixed"><div class="price"><b>'+fmt(p.price)+'</b><span>0% комиссии</span></div>'+ ctaButton +'</div>';
 }
 function openBuyModal(id){
   const p=globalProducts.find(x=>x.id===id);if(!p)return;
-  openModal('<h3>РћС„РѕСЂРјР»РµРЅРёРµ</h3><div style="display:flex;gap:10px;padding:12px;background:var(--surface-3);border-radius:14px;margin-bottom:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;overflow:hidden"><img src="'+p.image+'" style="width:100%;height:100%;object-fit:cover"></div><div style="font-weight:700">'+esc(p.title)+'</div></div><div class="guarantee-badge">'+I.shield+' Р­СЃРєСЂРѕСѓ вЂ” РґРµРЅСЊРіРё Р·Р°РјРѕСЂРѕР¶РµРЅС‹</div><div style="display:flex;justify-content:space-between;font-size:15px;padding:10px 0"><b>РС‚РѕРіРѕ</b><b style="color:var(--yellow)">'+fmt(p.price)+'</b></div><button class="btn btn-primary btn-full" id="btn-pay" onclick="confirmBuy(\''+p.id+'\')">Оплатить '+fmt(p.price)+'</button>');
+  openModal('<h3>Оформление</h3><div style="display:flex;gap:10px;padding:12px;background:var(--surface-3);border-radius:14px;margin-bottom:12px;align-items:center"><div style="width:44px;height:44px;border-radius:10px;overflow:hidden"><img src="'+p.image+'" style="width:100%;height:100%;object-fit:cover"></div><div style="font-weight:700">'+esc(p.title)+'</div></div><div class="guarantee-badge">'+I.shield+' Эскроу — деньги заморожены</div><div style="display:flex;justify-content:space-between;font-size:15px;padding:10px 0"><b>Итого</b><b style="color:var(--yellow)">'+fmt(p.price)+'</b></div><button class="btn btn-primary btn-full" id="btn-pay" onclick="confirmBuy(\''+p.id+'\')">Оплатить '+fmt(p.price)+'</button>');
 }
 async function confirmBuy(id){
-  const btn=document.getElementById('btn-pay');btn.innerHTML='<div class="spinner"></div>';btn.disabled=true;
+  const btn=document.getElementById('btn-pay');
+  btn.innerHTML='<div class="spinner"></div>';
+  btn.disabled=true;
   try{
     const r=await apiRequest('/orders/buy','POST',{productId:id});
+    if(!r.chatId) throw new Error('Ошибка создания чата');
     closeModal();
-    toast('Куплено!','success');
+    toast('Оплачено!','success');
     await syncData();
-    go('chat/'+r.chatId); // СПОР В ЧАТ
+    go('chat/'+r.chatId); // СРАЗУ В ЧАТ
   }
-  catch(e){toast(e.message,'error');btn.innerText='Оплатить';btn.disabled=false}
+  catch(e){
+    toast(e.message,'error');
+    btn.innerText='Оплатить';
+    btn.disabled=false;
+  }
 }
+
 function orderScreen(id){
-  const o=globalOrders.find(x=>x.id===id);if(!o)return '<div class="empty"><h3>РќРµ РЅР°Р№РґРµРЅ</h3></div>';
+  const o=globalOrders.find(x=>x.id===id);if(!o)return '<div class="empty"><h3>Не найден</h3></div>';
   const isS=o.seller_id===currentUser.id;const isB=o.buyer_id===currentUser.id;
-  let st='РћРїР»Р°С‡РµРЅ',c='var(--yellow)';if(o.status==='DELIVERED'){st='РџРµСЂРµРґР°РЅ';c='var(--blue)'}if(o.status==='CONFIRMED'){st='Р—Р°РІРµСЂС€РµРЅ';c='var(--green)'}if(o.status==='DISPUTED'){st='РЎРїРѕСЂ';c='var(--red)'}
+  let st='Оплачен',c='var(--yellow)';if(o.status==='DELIVERED'){st='Передан';c='var(--blue)'}if(o.status==='CONFIRMED'){st='Завершен';c='var(--green)'}if(o.status==='DISPUTED'){st='Спор';c='var(--red)'}
   let a='';
-  if(isS&&o.status==='PAID')a='<button class="btn btn-primary btn-full" onclick="deliverOrder(\''+o.id+'\')">РџРµСЂРµРґР°С‚СЊ С‚РѕРІР°СЂ</button>';
-  if(isB&&o.status==='DELIVERED')a='<button class="btn btn-primary btn-full" onclick="confirmOrder(\''+o.id+'\')">РџРѕРґС‚РІРµСЂРґРёС‚СЊ РїРѕР»СѓС‡РµРЅРёРµ</button>';
-  if(isB&&(o.status==='PAID'||o.status==='DELIVERED'))a+='<button class="btn btn-ghost btn-full" style="margin-top:8px;color:var(--red)" onclick="disputeOrder(\''+o.id+'\')">РЎРїРѕСЂ</button>';
-  return '<div style="text-align:center;padding:20px 0"><h2 style="color:'+c+';font-size:20px;font-weight:800">'+st+'</h2><p style="margin-top:8px;color:var(--text-2)">'+esc(o.title)+'</p></div><div class="desc" style="background:var(--surface);padding:14px;border-radius:14px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Цена:</span><b>'+fmt(o.price)+'</b></div><div style="display:flex;justify-content:space-between"><span>Покупатель:</span><b>'+(isS?'Продавец':'Покупатель')+'</b></div></div>'+a+'<button class="btn btn-ghost btn-full" style="margin-top:14px" onclick="go(\'chat/'+o.chat_id+'\')">Перейти в чат</button><div class="warn-block" style="margin-top:14px">'+I.info+'<div>Чтобы открыть спор, нужно дождаться статуса доставки и нажать кнопку спора. Откроется через 10 минут после покупки через 10 минут кнопка спора Р·Р°СЏРІРєРё.</div></div>';
+  if(isS&&o.status==='PAID')a='<button class="btn btn-primary btn-full" onclick="deliverOrder(\''+o.id+'\')">Передать товар</button>';
+  if(isB&&o.status==='DELIVERED')a='<button class="btn btn-primary btn-full" onclick="confirmOrder(\''+o.id+'\')">Подтвердить получение</button>';
+  if(isB&&(o.status==='PAID'||o.status==='DELIVERED'))a+='<button class="btn btn-ghost btn-full" style="margin-top:8px;color:var(--red)" onclick="disputeOrder(\''+o.id+'\')">Спор</button>';
+  return '<div style="text-align:center;padding:20px 0"><h2 style="color:'+c+';font-size:20px;font-weight:800">'+st+'</h2><p style="margin-top:8px;color:var(--text-2)">'+esc(o.title)+'</p></div><div class="desc" style="background:var(--surface);padding:14px;border-radius:14px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Цена:</span><b>'+fmt(o.price)+'</b></div><div style="display:flex;justify-content:space-between"><span>Роль:</span><b>'+(isS?'Продавец':'Покупатель')+'</b></div></div>'+a+'<button class="btn btn-ghost btn-full" style="margin-top:14px" onclick="go(\'chat/'+o.chat_id+'\')">Перейти в чат</button><div class="warn-block" style="margin-top:14px">'+I.info+'<div>После подтверждения заказа средства зачисляются на баланс. Перевод на карту занимает до 10 минут после одобрения заявки.</div></div>';
 }
-async function deliverOrder(id){try{await apiRequest('/orders/'+id+'/deliver','POST');toast('Товар передан');await syncData();render()}catch(e){toast(e.message,'error')}}
-async function confirmOrder(id){if(!confirm('РџРѕР»СѓС‡РёР»Рё?'))return;try{await apiRequest('/orders/'+id+'/confirm','POST');toast('Подтверждено');await syncData();render()}catch(e){toast(e.message,'error')}}
-async function disputeOrder(id){if(!confirm('РћС‚РєСЂС‹С‚СЊ СЃРїРѕСЂ?'))return;try{const r=await apiRequest('/orders/'+id+'/dispute','POST');toast('Спор открыт');await syncData();go('chat/'+r.chatId)}catch(e){toast(e.message,'error')}}
+async function deliverOrder(id){try{await apiRequest('/orders/'+id+'/deliver','POST');toast('Передано');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function confirmOrder(id){if(!confirm('Получили?'))return;try{await apiRequest('/orders/'+id+'/confirm','POST');toast('Завершено');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function disputeOrder(id){if(!confirm('Открыть спор?'))return;try{const r=await apiRequest('/orders/'+id+'/dispute','POST');toast('Спор открыт');await syncData();go('chat/'+r.chatId)}catch(e){toast(e.message,'error')}}
 
 function chatsScreen(){
-  if(!globalChats.length)return '<div class="empty"><div class="ico">'+I.chatEmpty+'</div><h3>РќРµС‚ С‡Р°С‚РѕРІ</h3></div>';
+  if(!globalChats.length) return '<div class="empty"><div class="ico">'+I.chatEmpty+'</div><h3>Нет чатов</h3></div>';
   return '<div class="chat-list">'+globalChats.map(c=>{
     const isBuyer = c.buyer_id === currentUser.id;
     const opName = isBuyer ? c.seller_name : c.buyer_name;
     const opAva = isBuyer ? c.seller_avatar : c.buyer_avatar;
     const t = c.last_time ? tAgo(c.last_time) : '';
+    const unread = Number(c.unread_count) || 0;
     
+    // Если есть непрочитанные, показываем бейджик
+    const badge = unread > 0 ? `<span class="unread-badge">+${unread}</span>` : '';
+
     return `<div class="chat-row" onclick="go('chat/${c.id}')">
       <div class="chat-ava">${opAva ? '<img src="'+opAva+'">' : esc((opName||'U')[0])}</div>
       <div class="chat-body">
         <div class="chat-top">
-          <div class="chat-name">${esc(opName || 'РџРѕР»СЊР·РѕРІР°С‚РµР»СЊ')}</div>
+          <div class="chat-name">${esc(opName || 'Пользователь')} ${badge}</div>
           <div class="chat-time">${t}</div>
         </div>
-        <div class="chat-preview">${esc(c.last_message || 'РќРµС‚ СЃРѕРѕР±С‰РµРЅРёР№')}</div>
+        <div class="chat-preview">${esc(c.last_message || 'Нет сообщений')}</div>
       </div>
     </div>`;
   }).join('')+'</div>';
 }
-
 let chatPollInterval = null;
+let currentChatMessages = [];
+let lastMsgCount = 0;
+
+// Вспомогательная функция для красивых дат
+function getDateLabel(timestamp) {
+    const d = new Date(Number(timestamp));
+    const today = new Date();
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    if (d.toDateString() === today.toDateString()) return 'Сегодня';
+    if (d.toDateString() === yesterday.toDateString()) return 'Вчера';
+    return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
 
 async function chatScreen(id){
   if(chatPollInterval) clearInterval(chatPollInterval);
   
-  let msgs=[];try{msgs=await apiRequest('/chats/'+id)}catch(e){return '<div class="empty"><h3>Ошибка</h3><p>'+e.message+'</p></div>'}
-  const chat=globalChats.find(x=>x.id===id)||{order_id:null,type:'order',buyer_id:null,seller_id:null};
-  const o=globalOrders.find(x=>x.id===chat.order_id);
+  try {
+    currentChatMessages = await apiRequest('/chats/'+id);
+  } catch(e) {
+    return '<div class="empty"><h3>Ошибка</h3><p>'+e.message+'</p></div>';
+  }
+  
+  lastMsgCount = currentChatMessages.length;
+  const chat = globalChats.find(x=>x.id===id)||{order_id:null,type:'order',buyer_id:null,seller_id:null};
+  const o = globalOrders.find(x=>x.id===chat.order_id);
   
   const isBuyer = chat.buyer_id === currentUser.id;
   const opName = isBuyer ? chat.seller_name : chat.buyer_name;
@@ -833,168 +815,223 @@ async function chatScreen(id){
   const opId = isBuyer ? chat.seller_id : chat.buyer_id;
   const opLogin = isBuyer ? chat.seller_login : chat.buyer_login;
 
-  // РљРЅРѕРїРєР° "Р—Р°РєР°Р·" РІ С€Р°РїРєРµ
-  let orderBtn = chat.order_id ? `<button class="chat-header-btn" onclick="go('order/${chat.order_id}')">Р—Р°РєР°Р· в°</button>` : '';
-
-  let header = `<div class="chat-header-new">
-    <button class="ib" onclick="goBack()" style="background:transparent;border:none;color:var(--text);cursor:pointer">${I.back}</button>
-    <div class="chat-header-avatar">${opAva ? '<img src="'+opAva+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">' : esc((opName||'U')[0])}</div>
-    <div class="chat-header-info">
-       <div class="chat-header-name">${esc(opName || 'РџРѕР»СЊР·РѕРІР°С‚РµР»СЊ')}</div>
-       <div class="chat-header-status">Р’ СЃРµС‚Рё</div>
-    </div>
-    ${orderBtn}
-  </div>`;
-
-  // РЎРѕРѕР±С‰РµРЅРёСЏ
-  let msgsHtml = msgs.map(m=>{
-    const me=m.sender_id===currentUser.id;
-    if(m.is_system)return '<div class="msg-date">'+esc(m.text)+'</div>';
+  // Генерируем сообщения с разделителями дат
+  let lastDateStr = '';
+  let msgsHtml = currentChatMessages.map(m=>{
+    if(m.is_system) return `<div class="msg-new sys"><div class="bubble">${esc(m.text)}</div></div>`;
     
-    let content=m.media?'<img src="'+m.media+'" style="max-width:200px;border-radius:10px;margin-bottom:4px;display:block">':'';
-    if(m.text)content+=esc(m.text);
+    const me = m.sender_id === currentUser.id;
+    let content = m.media ? `<img src="${m.media}" class="chat-image">` : '';
+    if(m.text) content += esc(m.text);
+    let checks = me ? `<span class="msg-check">✓✓</span>` : '';
     
-    let checks = '';
-    if (me) { 
-        checks = m.is_read ? '<span class="msg-check">вњ“вњ“</span>' : '<span class="msg-check">вњ“</span>'; 
+    // Логика добавления даты
+    const currentDateStr = getDateLabel(m.created_at);
+    let dateDivider = '';
+    if (currentDateStr !== lastDateStr) {
+        dateDivider = `<div class="date" style="margin: 15px 0 5px 0;">${currentDateStr}</div>`;
+        lastDateStr = currentDateStr;
     }
     
-    return `<div class="msg-row ${me?'right':'left'}">
-        <div class="msg-bubble-new">${content}</div>
-        <div class="msg-time-new">
-            ${new Date(m.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
-            ${checks}
-        </div>
+    return `${dateDivider}<div class="msg-new ${me?'right':'left'}">
+        <div class="bubble">${content}</div>
+        ${me ? `<div class="time" style="justify-content: flex-end;">${checks}</div>` : ''}
     </div>`;
   }).join('');
 
-  // РљРЅРѕРїРєРё РґРµР№СЃС‚РІРёР№ (РџРµСЂРµРґР°С‚СЊ С‚РѕРІР°СЂ / РџРѕРґС‚РІРµСЂРґРёС‚СЊ)
-  let actionHtml = '';
-  if(o && currentUser.role !== 'admin'){
-    if(o.seller_id === currentUser.id && o.status === 'PAID') {
-      actionHtml = `<button class="btn btn-primary btn-full" style="box-shadow: 0 4px 12px rgba(245,158,11,0.3); font-size: 15px; padding: 14px;" onclick="deliverOrder('${o.id}')">рџљЂ РџРµСЂРµРґР°С‚СЊ С‚РѕРІР°СЂ</button>`;
+  // Кнопка "Заказ" в шапке
+  let orderBtn = chat.order_id ? `<button class="order-btn" onclick="document.getElementById('orderScreenNew').classList.add('show')">Заказ ☰</button>` : '';
+
+  // HTML экрана заказа (скрытый по умолчанию)
+  let orderScreenHtml = '';
+  if (o) {
+    let st = 'Оплачен', c = 'var(--yellow)';
+    if(o.status==='DELIVERED'){st='Передан'; c='var(--blue)'}
+    if(o.status==='CONFIRMED'){st='Завершен'; c='var(--green)'}
+    if(o.status==='DISPUTED'){st='Спор'; c='var(--red)'}
+    
+    let actionButtons = '';
+    if(o.seller_id === currentUser.id && o.status === 'PAID') actionButtons = `<button class="order-action-btn confirm" onclick="deliverOrder('${o.id}')">🚀 Передать товар</button>`;
+    if(o.buyer_id === currentUser.id && o.status === 'DELIVERED') actionButtons = `<button class="order-action-btn confirm" onclick="confirmOrder('${o.id}')">✅ Подтвердить получение</button>`;
+    if(o.buyer_id === currentUser.id && (o.status==='PAID'||o.status==='DELIVERED')) actionButtons += `<button class="order-action-btn dispute" onclick="disputeOrder('${o.id}')">⚠ Открыть спор</button>`;
+    if(currentUser.role === 'admin' && o.status === 'DISPUTED') {
+       actionButtons = `
+         <button class="order-action-btn confirm" onclick="adminResolve('${o.id}','seller')">✅ Продавцу</button>
+         <button class="order-action-btn support" onclick="adminResolve('${o.id}','buyer')">💰 Покупателю</button>
+         <button class="order-action-btn dispute" onclick="adminResolve('${o.id}','freeze')">❄ Заморозить</button>
+       `;
     }
-    if(o.buyer_id === currentUser.id && o.status === 'DELIVERED') {
-      actionHtml = `<button class="btn btn-primary btn-full" style="background:var(--green); color:#fff; box-shadow: 0 4px 12px rgba(34,197,94,0.3); font-size: 15px; padding: 14px;" onclick="confirmOrder('${o.id}')">вњ… РџРѕРґС‚РІРµСЂРґРёС‚СЊ РїРѕР»СѓС‡РµРЅРёРµ</button>`;
-    }
-  }
-  
-  if(chat.type==='dispute' && currentUser.role==='admin' && o && o.status==='DISPUTED'){
-    actionHtml = `<div style="display:flex;gap:6px;"><button class="btn btn-sm btn-ghost" style="flex:1;color:var(--green)" onclick="adminResolve('${o.id}','seller')">вњ… РџСЂРѕРґР°РІС†Сѓ</button><button class="btn btn-sm btn-ghost" style="flex:1;color:var(--blue)" onclick="adminResolve('${o.id}','buyer')">рџ’° РџРѕРєСѓРїР°С‚РµР»СЋ</button><button class="btn btn-sm btn-ghost" style="flex:1;color:var(--purple)" onclick="adminResolve('${o.id}','freeze')">вќ„ Р—Р°РјРѕСЂРѕР·РёС‚СЊ</button></div>`;
+
+    orderScreenHtml = `
+    <div class="order-screen-new" id="orderScreenNew">
+      <div class="order-header-new">
+        <button onclick="document.getElementById('orderScreenNew').classList.remove('show')">‹</button>
+        <h3>Детали заказа</h3>
+      </div>
+      <div class="order-content-new">
+        <div class="order-product-new">
+          <img src="${o.image || 'https://via.placeholder.com/300'}">
+          <h3>${esc(o.title)}</h3>
+          <p>ID: ${o.code}</p>
+        </div>
+        <div class="order-info-new"><p>СТАТУС</p><h3 style="color:${c}">● ${st}</h3></div>
+        <div class="order-info-new"><p>СУММА ЗАКАЗА</p><h3 style="font-size:24px">${fmt(o.price)}</h3></div>
+        ${actionButtons}
+        <button class="order-action-btn support" onclick="openSupport()" style="margin-top:20px">◈ Вызвать поддержку</button>
+      </div>
+    </div>`;
   }
 
-  // РђРІС‚РѕРѕР±РЅРѕРІР»РµРЅРёРµ С‡Р°С‚Р°
+  // Умный поллинг (подгружает новые сообщения)
   chatPollInterval = setInterval(async () => {
     if(location.hash !== '#/chat/' + id) { clearInterval(chatPollInterval); return; }
     try {
       const newMsgs = await apiRequest('/chats/'+id);
-      if(newMsgs.length !== msgs.length) renderView(getRoute());
+      if(newMsgs.length > lastMsgCount) {
+        const msgsContainer = document.getElementById('chatMessagesNew');
+        if (msgsContainer) {
+           for (let i = lastMsgCount; i < newMsgs.length; i++) {
+              const m = newMsgs[i];
+              const div = document.createElement('div');
+              if(m.is_system) {
+                 div.className = 'msg-new sys';
+                 div.innerHTML = `<div class="bubble">${esc(m.text)}</div>`;
+              } else {
+                 const me = m.sender_id === currentUser.id;
+                 div.className = `msg-new ${me?'right':'left'}`;
+                 let content = m.media ? `<img src="${m.media}" class="chat-image">` : '';
+                 if(m.text) content += esc(m.text);
+                 div.innerHTML = `<div class="bubble">${content}</div>${me ? `<div class="time" style="justify-content: flex-end;"><span class="msg-check">✓✓</span></div>` : ''}`;
+              }
+              msgsContainer.appendChild(div);
+           }
+           msgsContainer.scrollTop = msgsContainer.scrollHeight;
+           lastMsgCount = newMsgs.length;
+        }
+      }
     } catch(e) {}
   }, 3000);
 
-  return `<div class="chat-container">
-      ${header}
-      <div class="chat-messages-area" id="chat-messages-area">
-         <div class="msg-date">РЎРµРіРѕРґРЅСЏ</div>
-         ${msgsHtml}
+  // Панель действий над вводом текста
+  let chatActionBar = '';
+  if (o) {
+    if (o.buyer_id === currentUser.id && o.status === 'DELIVERED') {
+      chatActionBar = `<div style="padding: 10px 14px; background: var(--surface-2); border-top: 1px solid var(--border);"><button class="btn btn-primary btn-full" onclick="confirmOrder('${o.id}')" style="background:var(--green);">✅ Подтвердить получение</button></div>`;
+    }
+    if (o.seller_id === currentUser.id && o.status === 'PAID') {
+      chatActionBar = `<div style="padding: 10px 14px; background: var(--surface-2); border-top: 1px solid var(--border);"><button class="btn btn-primary btn-full" onclick="deliverOrder('${o.id}')">📦 Передать товар покупателю</button></div>`;
+    }
+  }
+
+  return `
+  <div class="chat-screen-wrapper">
+    <div class="chat-header-new">
+      <button class="ib" onclick="goBack()" style="background:transparent;width:36px;height:36px;min-width:36px">${I.back}</button>
+      <div class="avatar">${opAva ? '<img src="'+opAva+'" style="width:100%;height:100%;object-fit:cover">' : esc((opName||'U')[0])}</div>
+      <div class="user" onclick="go('seller/${opId}')" style="cursor:pointer">
+        <h3>${esc(opName || 'Пользователь')}</h3>
+        <p><span class="blinking-dot" style="width:6px;height:6px;margin-right:2px;"></span> В сети</p>
       </div>
-      
-      ${actionHtml ? `<div class="chat-action-sticky">${actionHtml}</div>` : ''}
-      
-      <div class="chat-bottom-bar" style="${actionHtml ? 'padding-top:0' : ''}">
-        <div class="chat-input-box-new">
-          <label class="chat-attach-icon">
-            рџ“Ћ
-            <input type="file" id="chat-img" accept="image/*" hidden onchange="sendChatImg('${id}')">
-          </label>
-          <input type="text" id="chat-msg-input" placeholder="РЎРѕРѕР±С‰РµРЅРёРµ..." onkeydown="if(event.key==='Enter')sendChatMsg('${id}')">
-          <button class="chat-send-btn" onclick="sendChatMsg('${id}')">вћ¤</button>
-        </div>
+      ${orderBtn}
+    </div>
+    
+    <div class="chat-messages-new" id="chatMessagesNew">
+      ${msgsHtml}
+    </div>
+
+    ${chatActionBar}
+
+    <div class="chat-bottom-new">
+      <div class="chat-input-area">
+        <label class="attach">📎<input type="file" id="chat-img" accept="image/*" hidden onchange="sendChatImgNew('${id}')"></label>
+        <input type="text" id="chat-msg-input" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sendChatMsgNew('${id}')">
+        <button class="send-btn" onclick="sendChatMsgNew('${id}')">➤</button>
       </div>
+    </div>
+    ${orderScreenHtml}
   </div>`;
 }
-async function sendChatMsg(id){
-  const i=document.getElementById('chat-msg-input');
-  const t=i.value.trim();
-  if(!t)return;
-  
-  i.value=''; // РћС‡РёС‰Р°РµРј СЃСЂР°Р·Сѓ
-  
-  // Р’СЂРµРјРµРЅРЅРѕ РґРѕР±Р°РІР»СЏРµРј СЃРѕРѕР±С‰РµРЅРёРµ РЅР° СЌРєСЂР°РЅ (РћРїС‚РёРјРёСЃС‚РёС‡РЅС‹Р№ UI)
-  const area = document.getElementById('chat-messages-area');
-  const tempMsg = document.createElement('div');
-  tempMsg.className = 'msg-row right';
-  tempMsg.innerHTML = `<div class="msg-bubble-new">${esc(t)}</div><div class="msg-time-new">РћС‚РїСЂР°РІРєР°...</div>`;
-  area.appendChild(tempMsg);
-  area.scrollTop = area.scrollHeight;
 
-  try{
+async function sendChatMsgNew(id){
+  const i = document.getElementById('chat-msg-input');
+  const t = i.value.trim();
+  if(!t) return;
+  i.value = ''; // Очищаем поле сразу
+  
+  try {
     await apiRequest('/chats/'+id,'POST',{text:t});
-    renderView(getRoute()); // РџРµСЂРµСЂРёСЃРѕРІС‹РІР°РµРј РїРѕСЃР»Рµ СѓСЃРїРµС…Р°
-  }catch(e){
-    toast(e.message,'error');
-    tempMsg.remove(); // РЈРґР°Р»СЏРµРј РµСЃР»Рё РѕС€РёР±РєР°
-    i.value=t; // Р’РѕР·РІСЂР°С‰Р°РµРј С‚РµРєСЃС‚
+    // Принудительно обновляем сообщения (чтобы не ждать 3 секунды поллинга)
+    const newMsgs = await apiRequest('/chats/'+id);
+    const msgsContainer = document.getElementById('chatMessagesNew');
+    if (msgsContainer) {
+        // ... (код для добавления последнего сообщения) ...
+    }
+    // Самое простое - просто дернуть рендер, но чтобы не сбивать скролл, лучше подождать поллинг
+    // Но для надежности, давай перерисуем экран, только если это не ломает ввод
+    // (Поллинг сам подхватит через 3 секунды, это безопаснее)
+  } catch(e) { 
+    toast(e.message,'error'); 
+    i.value = t; // Возвращаем текст, если ошибка
   }
 }
 
-async function sendChatImg(id){
-  const f=document.getElementById('chat-img').files[0];
-  if(!f)return;
+async function sendChatImgNew(id){
+  const f = document.getElementById('chat-img').files[0];
+  if(!f) return;
+  if(f.size > 5 * 1024 * 1024) return toast('Максимум 5 МБ', 'error');
   
-  const r=new FileReader();
-  r.onload=e=>{
-    const img=new Image();
-    img.onload=async()=>{
-      const c=document.createElement('canvas');
-      let w=img.width,h=img.height;
-      const max=800;
-      if(w>max||h>max){const k=Math.min(max/w,max/h);w*=k;h*=k}
-      c.width=w;c.height=h;
-      c.getContext('2d').drawImage(img,0,0,w,h);
-      const b=c.toDataURL('image/jpeg',0.8);
-      
-      // РћРїС‚РёРјРёСЃС‚РёС‡РЅС‹Р№ UI РґР»СЏ С„РѕС‚Рѕ
-      const area = document.getElementById('chat-messages-area');
-      const tempMsg = document.createElement('div');
-      tempMsg.className = 'msg-row right';
-      tempMsg.innerHTML = `<div class="msg-bubble-new"><img src="${b}" style="max-width:200px;border-radius:10px;margin-bottom:4px;display:block"></div><div class="msg-time-new">РћС‚РїСЂР°РІРєР°...</div>`;
-      area.appendChild(tempMsg);
-      area.scrollTop = area.scrollHeight;
-
-      try{
-        await apiRequest('/chats/'+id,'POST',{media:b});
-        renderView(getRoute());
-      }catch(ex){
-        toast(ex.message,'error');
-        tempMsg.remove();
-      }
+  const r = new FileReader();
+  r.onload = e => {
+    const img = new Image();
+    img.onload = async () => {
+      const c = document.createElement('canvas');
+      let w = img.width, h = img.height;
+      const max = 800;
+      if(w > max || h > max) { const k = Math.min(max/w, max/h); w *= k; h *= k; }
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      const b = c.toDataURL('image/jpeg', 0.7);
+      try { 
+        await apiRequest('/chats/'+id,'POST',{media:b}); 
+        // Поллинг подхватит картинку через 3 сек
+      } catch(ex) { toast(ex.message,'error'); }
     };
-    img.src=e.target.result;
+    img.src = e.target.result;
   };
   r.readAsDataURL(f);
 }
+
 function profileScreen(){
   if(!currentUser)return '';
-  if(currentUser.role==='admin')return '<div class="empty" style="padding-top:20px"><h2 style="color:var(--purple);font-size:24px;margin-bottom:20px">'+I.shieldBig+' РђРґРјРёРЅ</h2><button class="btn btn-primary btn-full" onclick="go(\'admin\')" style="margin-bottom:10px">Р’РѕР№С‚Рё РІ РїР°РЅРµР»СЊ</button><button class="btn btn-ghost btn-full" onclick="logout()" style="color:var(--red)">Р’С‹Р№С‚Рё</button></div>';
+  if(currentUser.role==='admin')return '<div class="empty" style="padding-top:20px"><h2 style="color:var(--purple);font-size:24px;margin-bottom:20px">'+I.shieldBig+' Админ</h2><button class="btn btn-primary btn-full" onclick="go(\'admin\')" style="margin-bottom:10px">Войти в панель</button><button class="btn btn-ghost btn-full" onclick="logout()" style="color:var(--red)">Выйти</button></div>';
   
   const myOrders=globalOrders.filter(o=>o.buyer_id===currentUser.id||o.seller_id===currentUser.id);
   const myProducts=globalProducts.filter(p=>p.seller_id===currentUser.id);
   const days = currentUser.days_on_platform || Math.floor((Date.now()-Number(currentUser.created_at))/86400000);
   
-  return '<div class="profile-head"><div class="ava">'+(currentUser.avatar?'<img src="'+currentUser.avatar+'">':esc((currentUser.name||'U')[0]))+'</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><h2>'+esc(currentUser.name)+'</h2><button class="edit-btn" onclick="go(\'editprofile\')">'+I.edit+'</button></div><div class="sub">@'+esc(currentUser.login)+' В· '+days+' РґРЅ.</div><div style="display:inline-flex;align-items:center;gap:4px;background:var(--yellow);color:#111;font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;margin-top:6px">'+I.star+' '+ (currentUser.deals || 0) +'</div></div></div>'+
-  '<div class="wallet-card"><div class="lbl">Р‘Р°Р»Р°РЅСЃ</div><div class="val">'+fmt(currentUser.balance)+'</div><div class="frozen">Р’СЃРµ РѕРїРµСЂР°С†РёРё РґРѕСЃС‚СѓРїРЅС‹</div><div class="actions"><button onclick="openTopup()">'+I.plus+' РџРѕРїРѕР»РЅРёС‚СЊ</button><button onclick="openWithdraw()">'+I.wallet+' Р’С‹РІРµСЃС‚Рё</button></div></div>'+
-  '<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px"><div class="tg-card" onclick="openSafetyModal()"><div class="tg-ico" style="background:var(--yellow-soft);color:var(--yellow)">'+I.key+'</div><div class="tx"><b>Р‘РµР·РѕРїР°СЃРЅРѕСЃС‚СЊ Рё РіР°СЂР°РЅС‚РёСЏ</b><span>РљР°Рє РєСѓРїРёС‚СЊ, РїСЂРѕРґР°С‚СЊ</span></div><div class="chev">'+I.chev+'</div></div><div class="tg-card" onclick="window.open(\'https://t.me/flayer_tech\')"><div class="tg-ico">'+I.tg+'</div><div class="tx"><b>РџРѕРґРґРµСЂР¶РєР°</b><span>@flayer_tech</span></div><div class="chev">'+I.chev+'</div></div></div>'+
-  '<div class="stat-grid"><div class="stat-item"><b>'+myOrders.length+'</b><span>Р—Р°РєР°Р·РѕРІ</span></div><div class="stat-item"><b>'+ (currentUser.deals || 0) +'</b><span>Подтверждено</span></div><div class="stat-item"><b>'+myProducts.length+'</b><span>РўРѕРІР°СЂРѕРІ</span></div><div class="stat-item"><b>0</b><span>РћС‚Р·С‹РІС‹</span></div></div>'+
-  '<div class="tabs"><button class="tab-item on" onclick="toast(\'РЎРєРѕСЂРѕ\')">РђРєС‚РёРІРЅС‹Рµ</button><button class="tab-item" onclick="toast(\'РЎРєРѕСЂРѕ\')">РСЃС‚РѕСЂРёСЏ</button><button class="tab-item" onclick="toast(\'РЎРєРѕСЂРѕ\')">РўРѕРІР°СЂС‹</button></div>'+
-  '<div style="text-align:center;padding:24px;background:var(--surface);border-radius:16px;color:var(--text-2);font-size:13px;margin-bottom:20px">РќРµС‚ Р°РєС‚РёРІРЅС‹С…</div>'+
-  '<button class="btn btn-ghost btn-full" onclick="logout()" style="color:var(--red)">Р’С‹Р№С‚Рё</button>';
+  // Считаем замороженные средства (только для продавца)
+  const frozenAmount = myOrders
+    .filter(o => o.seller_id === currentUser.id && ['PAID', 'DELIVERED', 'DISPUTED'].includes(o.status))
+    .reduce((sum, o) => sum + Number(o.price), 0);
+
+  // Блок с заморозкой (показываем только если есть замороженные деньги)
+  const frozenHtml = frozenAmount > 0 
+    ? `<div class="frozen" style="color:var(--blue); font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:5px; font-size:13px;">❄️ Заморожено: ${fmt(frozenAmount)}</div>` 
+    : '<div class="frozen">Все операции доступны</div>';
+  
+  return '<div class="profile-head"><div class="ava">'+(currentUser.avatar?'<img src="'+currentUser.avatar+'">':esc((currentUser.name||'U')[0]))+'</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><h2>'+esc(currentUser.name)+'</h2><button class="edit-btn" onclick="go(\'editprofile\')">'+I.edit+'</button></div><div class="sub">@'+esc(currentUser.login)+' · '+days+' дн.</div><div style="display:inline-flex;align-items:center;gap:4px;background:var(--yellow);color:#111;font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;margin-top:6px">'+I.star+' '+ (currentUser.deals || 0) +'</div></div></div>'+
+  '<div class="wallet-card"><div class="lbl">Баланс</div><div class="val">'+fmt(currentUser.balance)+'</div>'+frozenHtml+'<div class="actions"><button onclick="openTopup()">'+I.plus+' Пополнить</button><button onclick="openWithdraw()">'+I.wallet+' Вывести</button></div></div>'+
+  '<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px"><div class="tg-card" onclick="openSafetyModal()"><div class="tg-ico" style="background:var(--yellow-soft);color:var(--yellow)">'+I.key+'</div><div class="tx"><b>Безопасность и гарантия</b><span>Как купить, продать</span></div><div class="chev">'+I.chev+'</div></div><div class="tg-card" onclick="window.open(\'https://t.me/flayer_tech\')"><div class="tg-ico">'+I.tg+'</div><div class="tx"><b>Поддержка</b><span>@flayer_tech</span></div><div class="chev">'+I.chev+'</div></div></div>'+
+  '<div class="stat-grid"><div class="stat-item"><b>'+myOrders.length+'</b><span>Заказов</span></div><div class="stat-item"><b>'+ (currentUser.deals || 0) +'</b><span>Завершено</span></div><div class="stat-item"><b>'+myProducts.length+'</b><span>Товаров</span></div><div class="stat-item"><b>0</b><span>Отзывы</span></div></div>'+
+  '<div class="tabs"><button class="tab-item on" onclick="toast(\'Скоро\')">Активные</button><button class="tab-item" onclick="toast(\'Скоро\')">История</button><button class="tab-item" onclick="toast(\'Скоро\')">Товары</button></div>'+
+  '<div style="text-align:center;padding:24px;background:var(--surface);border-radius:16px;color:var(--text-2);font-size:13px;margin-bottom:20px">Нет активных</div>'+
+  '<button class="btn btn-ghost btn-full" onclick="logout()" style="color:var(--red)">Выйти</button>';
 }
 
 function editProfileScreen(){
   if(!currentUser)return '';
   const loginAvailable=!currentUser.last_login_change||(Date.now()-Number(currentUser.last_login_change))/86400000>=4;
-  return '<div class="form-fields" style="display:flex;flex-direction:column;gap:16px"><div class="field" style="text-align:center"><div style="width:80px;height:80px;border-radius:50%;background:var(--surface-3);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden;cursor:pointer" onclick="document.getElementById(\'edit-ava\').click()">'+(currentUser.avatar?'<img src="'+currentUser.avatar+'" style="width:100%;height:100%;object-fit:cover">':'рџ“·')+'</div><input type="file" id="edit-ava" accept="image/*" style="display:none" onchange="uploadAvatar(event)"><div style="font-size:12px;color:var(--text-2)">РЎРјРµРЅРёС‚СЊ С„РѕС‚Рѕ</div></div><div class="field"><label>РРјСЏ</label><input id="edit-name" value="'+esc(currentUser.name)+'"></div><div class="field"><label>РўРµР»РµС„РѕРЅ</label><input id="edit-phone" value="'+esc(currentUser.phone||'')+'" placeholder="+7 (999) 000-00-00"></div><div class="field"><label>РќРѕРІС‹Р№ РїР°СЂРѕР»СЊ (РїСѓСЃС‚Рѕ = РЅРµ РјРµРЅСЏС‚СЊ)</label><input id="edit-pwd" type="password" placeholder="вЂўвЂўвЂўвЂўвЂўвЂў"></div><button class="btn btn-primary btn-full" onclick="saveProfile(event)" style="margin-top:10px">Сохранить</button><div style="height:1px;background:var(--border);margin:10px 0"></div><div class="field"><label>Р›РѕРіРёРЅ (СЃРјРµРЅР° СЂР°Р· РІ 4 РґРЅСЏ)</label><input id="edit-login" value="'+esc(currentUser.login)+'" '+(loginAvailable?'':'disabled')+'></div><button class="btn btn-ghost btn-full" onclick="changeLogin(event)" '+(loginAvailable?'':'disabled')+'>'+(loginAvailable?'Сменить логин':'Р”РѕСЃС‚СѓРїРЅРѕ С‡РµСЂРµР· 4 РґРЅСЏ')+'</button></div>';
+  return '<div class="form-fields" style="display:flex;flex-direction:column;gap:16px"><div class="field" style="text-align:center"><div style="width:80px;height:80px;border-radius:50%;background:var(--surface-3);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden;cursor:pointer" onclick="document.getElementById(\'edit-ava\').click()">'+(currentUser.avatar?'<img src="'+currentUser.avatar+'" style="width:100%;height:100%;object-fit:cover">':'📷')+'</div><input type="file" id="edit-ava" accept="image/*" style="display:none" onchange="uploadAvatar(event)"><div style="font-size:12px;color:var(--text-2)">Сменить фото</div></div><div class="field"><label>Имя</label><input id="edit-name" value="'+esc(currentUser.name)+'"></div><div class="field"><label>Телефон</label><input id="edit-phone" value="'+esc(currentUser.phone||'')+'" placeholder="+7 (999) 000-00-00"></div><div class="field"><label>Новый пароль (пусто = не менять)</label><input id="edit-pwd" type="password" placeholder="••••••"></div><button class="btn btn-primary btn-full" onclick="saveProfile(event)" style="margin-top:10px">Сохранить</button><div style="height:1px;background:var(--border);margin:10px 0"></div><div class="field"><label>Логин (смена раз в 4 дня)</label><input id="edit-login" value="'+esc(currentUser.login)+'" '+(loginAvailable?'':'disabled')+'></div><button class="btn btn-ghost btn-full" onclick="changeLogin(event)" '+(loginAvailable?'':'disabled')+'>'+(loginAvailable?'Сменить логин':'Доступно через 4 дня')+'</button></div>';
 }
 let newAvatar=null;
 function uploadAvatar(e){
@@ -1025,7 +1062,7 @@ async function saveProfile(e){
 async function changeLogin(e){
   const btn=e.target;
   const l=document.getElementById('edit-login').value.trim();
-  if(!l||l.length<3)return toast('Логин должен быть от 3 символов','error');
+  if(!l||l.length<3)return toast('Логин слишком короткий','error');
   btn.innerHTML='<div class="spinner"></div>';btn.disabled=true;
   try{await apiRequest('/auth/change-login','POST',{newLogin:l});toast('Логин изменен','success');await syncData();go('profile')}
   catch(ex){toast(ex.message,'error');btn.innerText='Сменить логин';btn.disabled=false}
@@ -1033,35 +1070,38 @@ async function changeLogin(e){
 
 function settingsScreen(){
   const acc=(key,title,icon,body)=>'<div class="accordion '+(STORE.ui.settingsOpen[key]?'open':'')+'" style="background:var(--surface);border-radius:16px;margin-bottom:8px;overflow:hidden"><div class="acc-head" onclick="toggleAcc(\''+key+'\')" style="padding:16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer"><div style="display:flex;align-items:center;gap:12px;font-weight:700"><span style="color:var(--text-2)">'+icon+'</span> '+title+'</div><div style="color:var(--text-3);transform:rotate('+(STORE.ui.settingsOpen[key]?'90deg':'0deg')+');transition:transform .2s">'+I.chev+'</div></div><div style="padding:0 16px 16px;display:'+(STORE.ui.settingsOpen[key]?'block':'none')+'">'+body+'</div></div>';
-  return acc('accounts','РђРєРєР°СѓРЅС‚С‹',I.users,
+  return   acc('accounts','Аккаунты',I.users,
     getAccounts().map(a => `
         <div style="background:var(--surface-3);border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px;margin-bottom:8px;cursor:pointer" onclick="switchAccount('${a.user.id}')">
             <div style="width:40px;height:40px;border-radius:50%;background:var(--yellow);color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px">${esc((a.user.name||'U')[0])}</div>
-            <div style="flex:1"><b style="font-size:14px">${esc(a.user.name)}</b><div style="font-size:12px;color:var(--text-2)">@${esc(a.user.login)} В· ${fmt(a.user.balance)}</div></div>
+            <div style="flex:1"><b style="font-size:14px">${esc(a.user.name)}</b><div style="font-size:12px;color:var(--text-2)">@${esc(a.user.login)} · ${fmt(a.user.balance)}</div></div>
             ${currentUser.id === a.user.id ? `<div style="color:var(--yellow)">${I.check}</div>` : ''}
         </div>
     `).join('') +
-    `<button class="btn btn-ghost btn-full" style="border:2px dashed var(--surface-3);background:transparent;color:var(--yellow)" onclick="openAddAccount()">${I.plus} Р”РѕР±Р°РІРёС‚СЊ Р°РєРєР°СѓРЅС‚</button>`
+    `<button class="btn btn-ghost btn-full" style="border:2px dashed var(--surface-3);background:transparent;color:var(--yellow);margin-bottom:8px" onclick="openAddAccount()">${I.plus} Добавить аккаунт</button>` +
+    `<button class="btn btn-ghost btn-full" style="border:1px solid rgba(239,68,68,.3);background:rgba(239,68,68,.1);color:var(--red)" onclick="logoutAll()">${I.logout} Выйти со всех аккаунтов</button>`
   )+
-  acc('security','Р‘РµР·РѕРїР°СЃРЅРѕСЃС‚СЊ',I.key,'<div style="display:flex;flex-direction:column;gap:8px"><button class="btn btn-ghost btn-full" onclick="openSafetyModal()" style="justify-content:space-between;padding:12px 16px">Р‘РµР·РѕРїР°СЃРЅРѕСЃС‚СЊ Рё РіР°СЂР°РЅС‚РёСЏ <span>'+I.chev+'</span></button></div>')+
-  acc('payments','РџР»Р°С‚РµР¶Рё',I.wallet,'<div style="display:flex;flex-direction:column;gap:8px"><button class="btn btn-ghost btn-full" onclick="openPromoModal()" style="justify-content:space-between;padding:12px 16px">РџСЂРѕРјРѕРєРѕРґ <span>'+I.chev+'</span></button><button class="btn btn-ghost btn-full" onclick="openWithdraw()" style="justify-content:space-between;padding:12px 16px">Р’С‹РІРѕРґ <span>'+I.chev+'</span></button><button class="btn btn-ghost btn-full" onclick="openTopup()" style="justify-content:space-between;padding:12px 16px">РџРѕРїРѕР»РЅРёС‚СЊ <span>'+I.chev+'</span></button></div>')+
-  acc('help','РџРѕРјРѕС‰СЊ Рё РѕС‚Р·С‹РІС‹',I.star,'<button class="btn btn-ghost btn-full" onclick="openSupport()" style="justify-content:space-between;padding:12px 16px">РўРµС…РїРѕРґРґРµСЂР¶РєР° <span>'+I.chev+'</span></button>')+
-  acc('theme','РћС„РѕСЂРјР»РµРЅРёРµ',I.moon,'<div style="display:flex;gap:2px;background:var(--surface-3);border-radius:9px;padding:3px"><button style="padding:6px 12px;font-size:11.5px;font-weight:700;border-radius:6px;background:'+(STORE.ui.theme==='light'?'var(--surface)':'transparent')+';color:'+(STORE.ui.theme==='light'?'var(--text)':'var(--text-2)')+'" onclick="STORE.ui.theme=\'light\';localStorage.setItem(\'flayer_theme\',\'light\');applyTheme();render()">вЂ РЎРІРµС‚Р»Р°СЏ</button><button style="padding:6px 12px;font-size:11.5px;font-weight:700;border-radius:6px;background:'+(STORE.ui.theme==='dark'?'var(--surface)':'transparent')+';color:'+(STORE.ui.theme==='dark'?'var(--text)':'var(--text-2)')+'" onclick="STORE.ui.theme=\'dark\';localStorage.setItem(\'flayer_theme\',\'dark\');applyTheme();render()">рџЊ™ РўРµРјРЅР°СЏ</button></div>')+
-  acc('account','РђРєРєР°СѓРЅС‚',I.lock,'<div style="display:flex;flex-direction:column;gap:8px"><button class="btn btn-ghost btn-full" onclick="go(\'editprofile\')" style="justify-content:space-between;padding:12px 16px">Р РµРґР°РєС‚РёСЂРѕРІР°С‚СЊ РїСЂРѕС„РёР»СЊ <span>'+I.chev+'</span></button><button class="btn btn-ghost btn-full" onclick="logout()" style="color:var(--red);justify-content:space-between;padding:12px 16px">Р’С‹Р№С‚Рё <span>'+I.chev+'</span></button></div>');
+
+
+  acc('security','Безопасность',I.key,'<div style="display:flex;flex-direction:column;gap:8px"><button class="btn btn-ghost btn-full" onclick="openSafetyModal()" style="justify-content:space-between;padding:12px 16px">Безопасность и гарантия <span>'+I.chev+'</span></button></div>')+
+  acc('payments','Платежи',I.wallet,'<div style="display:flex;flex-direction:column;gap:8px"><button class="btn btn-ghost btn-full" onclick="openPromoModal()" style="justify-content:space-between;padding:12px 16px">Промокод <span>'+I.chev+'</span></button><button class="btn btn-ghost btn-full" onclick="openWithdraw()" style="justify-content:space-between;padding:12px 16px">Вывод <span>'+I.chev+'</span></button><button class="btn btn-ghost btn-full" onclick="openTopup()" style="justify-content:space-between;padding:12px 16px">Пополнить <span>'+I.chev+'</span></button></div>')+
+  acc('help','Помощь и отзывы',I.star,'<button class="btn btn-ghost btn-full" onclick="openSupport()" style="justify-content:space-between;padding:12px 16px">Техподдержка <span>'+I.chev+'</span></button>')+
+  acc('theme','Оформление',I.moon,'<div style="display:flex;gap:2px;background:var(--surface-3);border-radius:9px;padding:3px"><button style="padding:6px 12px;font-size:11.5px;font-weight:700;border-radius:6px;background:'+(STORE.ui.theme==='light'?'var(--surface)':'transparent')+';color:'+(STORE.ui.theme==='light'?'var(--text)':'var(--text-2)')+'" onclick="STORE.ui.theme=\'light\';localStorage.setItem(\'flayer_theme\',\'light\');applyTheme();render()">☀ Светлая</button><button style="padding:6px 12px;font-size:11.5px;font-weight:700;border-radius:6px;background:'+(STORE.ui.theme==='dark'?'var(--surface)':'transparent')+';color:'+(STORE.ui.theme==='dark'?'var(--text)':'var(--text-2)')+'" onclick="STORE.ui.theme=\'dark\';localStorage.setItem(\'flayer_theme\',\'dark\');applyTheme();render()">🌙 Темная</button></div>')+
+  acc('account','Аккаунт',I.lock,'<div style="display:flex;flex-direction:column;gap:8px"><button class="btn btn-ghost btn-full" onclick="go(\'editprofile\')" style="justify-content:space-between;padding:12px 16px">Редактировать профиль <span>'+I.chev+'</span></button><button class="btn btn-ghost btn-full" onclick="logout()" style="color:var(--red);justify-content:space-between;padding:12px 16px">Выйти <span>'+I.chev+'</span></button></div>');
 }
 function toggleAcc(k){STORE.ui.settingsOpen[k]=!STORE.ui.settingsOpen[k];render()}
 
 function openTopup(){
   apiRequest('/orders/settings').then(res=>{
     const card=res.card_number;
-    openModal('<h3>'+I.plus+' РџРѕРїРѕР»РЅРµРЅРёРµ</h3><p>РњРёРЅРёРјСѓРј 100 в‚Ѕ</p><div class="card-number">'+card+'</div><p style="text-align:center;font-size:12px;color:var(--text-2);margin-bottom:10px">РџРµСЂРµРІРµРґРёС‚Рµ РЅР° РєР°СЂС‚Сѓ Рё СЃРѕР·РґР°Р№С‚Рµ Р·Р°СЏРІРєСѓ</p><input type="number" id="t-amt" placeholder="РЎСѓРјРјР°" style="margin-bottom:10px"><div class="amount-grid">'+[500,1000,2500,5000].map(v=>'<div class="amount-btn" onclick="document.getElementById(\'t-amt\').value='+v+'">'+v+' в‚Ѕ</div>').join('')+'</div><button class="btn btn-primary btn-full" id="btn-topup" onclick="submitTopup()">Создать заявку</button>');
-  }).catch(e=>toast('Ошибка Р·Р°РіСЂСѓР·РєРё РєР°СЂС‚С‹','error'));
+    openModal('<h3>'+I.plus+' Пополнение</h3><p>Минимум 100 ₽</p><div class="card-number">'+card+'</div><p style="text-align:center;font-size:12px;color:var(--text-2);margin-bottom:10px">Переведите на карту и создайте заявку</p><input type="number" id="t-amt" placeholder="Сумма" style="margin-bottom:10px"><div class="amount-grid">'+[500,1000,2500,5000].map(v=>'<div class="amount-btn" onclick="document.getElementById(\'t-amt\').value='+v+'">'+v+' ₽</div>').join('')+'</div><button class="btn btn-primary btn-full" id="btn-topup" onclick="submitTopup()">Создать заявку</button>');
+  }).catch(e=>toast('Ошибка загрузки карты','error'));
 }
 async function submitTopup(){
   const a=document.getElementById('t-amt').value;
-  if(!a||a<100)return toast('Мин 100 ₽','error');
+  if(!a||a<100)return toast('Минимум 100 ₽','error');
   const btn=document.getElementById('btn-topup');btn.innerHTML='<div class="spinner"></div>';btn.disabled=true;
-  try{await apiRequest('/orders/topup','POST',{amount:Number(a)});closeModal();toast('Заявка создана, ждите','success')}
+  try{await apiRequest('/orders/topup','POST',{amount:Number(a)});closeModal();toast('Заявка создана, ожидайте','success')}
   catch(e){toast(e.message,'error');btn.innerText='Создать заявку';btn.disabled=false}
 }
 
@@ -1073,20 +1113,20 @@ function openWithdraw(){
 function renderWithdrawModal(){
   let content='';
   if(_runtime.wdStep===1){
-    content='<h3>'+I.wallet+' Р’С‹РІРѕРґ</h3><p style="font-size:14px;margin-bottom:16px">Р”РѕСЃС‚СѓРїРЅРѕ: <b>'+fmt(currentUser.balance)+'</b> В· РњРёРЅ 500</p><input type="number" id="wd-amt" placeholder="РЎСѓРјРјР°" style="margin-bottom:12px;padding:16px;font-size:16px"><div class="amount-grid">'+[500,1000,2500,5000].map(v=>'<div class="amount-btn" onclick="document.getElementById(\'wd-amt\').value='+v+'">'+v+' в‚Ѕ</div>').join('')+'</div><button class="btn btn-primary btn-full" style="margin-top:16px;padding:16px" onclick="nextWithdraw()">Р”Р°Р»РµРµ</button>';
+    content='<h3>'+I.wallet+' Вывод</h3><p style="font-size:14px;margin-bottom:16px">Доступно: <b>'+fmt(currentUser.balance)+'</b> · Мин 500</p><input type="number" id="wd-amt" placeholder="Сумма" style="margin-bottom:12px;padding:16px;font-size:16px"><div class="amount-grid">'+[500,1000,2500,5000].map(v=>'<div class="amount-btn" onclick="document.getElementById(\'wd-amt\').value='+v+'">'+v+' ₽</div>').join('')+'</div><button class="btn btn-primary btn-full" style="margin-top:16px;padding:16px" onclick="nextWithdraw()">Далее</button>';
   }else if(_runtime.wdStep===2){
-    const banks=[{id:'sber',n:'РЎР±РµСЂР±Р°РЅРє',c:'#0FAF4F',l:'РЎ'},{id:'tinkoff',n:'РўРёРЅСЊРєРѕС„С„',c:'#FFDD2D',l:'Рў',tc:'#333'},{id:'alfa',n:'РђР»СЊС„Р°',c:'#EF3124',l:'Рђ'},{id:'vtb',n:'Р’РўР‘',c:'#0A2973',l:'Р’'},{id:'sbp',n:'РЎР‘Рџ',c:'#5B57A2',l:'РЎР‘Рџ'}];
-    content='<h3>РљСѓРґР°?</h3><div class="bank-grid">'+banks.map(b=>'<div class="bank-item '+(_runtime.wdBank===b.id?'on':'')+'" onclick="_runtime.wdBank=\''+b.id+'\';renderWithdrawModal()"><div class="bank-icon" style="background:'+b.c+';'+(b.tc?'color:'+b.tc+';':'')+'">'+b.l+'</div><span>'+b.n+'</span></div>').join('')+'</div><button class="btn btn-primary btn-full" style="margin-top:16px;padding:16px" onclick="nextWithdraw()">Р”Р°Р»РµРµ</button><button class="btn btn-ghost btn-full" style="margin-top:8px;padding:16px" onclick="_runtime.wdStep=1;renderWithdrawModal()">РќР°Р·Р°Рґ</button>';
+    const banks=[{id:'sber',n:'Сбербанк',c:'#0FAF4F',l:'С'},{id:'tinkoff',n:'Тинькофф',c:'#FFDD2D',l:'Т',tc:'#333'},{id:'alfa',n:'Альфа',c:'#EF3124',l:'А'},{id:'vtb',n:'ВТБ',c:'#0A2973',l:'В'},{id:'sbp',n:'СБП',c:'#5B57A2',l:'СБП'}];
+    content='<h3>Куда?</h3><div class="bank-grid">'+banks.map(b=>'<div class="bank-item '+(_runtime.wdBank===b.id?'on':'')+'" onclick="_runtime.wdBank=\''+b.id+'\';renderWithdrawModal()"><div class="bank-icon" style="background:'+b.c+';'+(b.tc?'color:'+b.tc+';':'')+'">'+b.l+'</div><span>'+b.n+'</span></div>').join('')+'</div><button class="btn btn-primary btn-full" style="margin-top:16px;padding:16px" onclick="nextWithdraw()">Далее</button><button class="btn btn-ghost btn-full" style="margin-top:8px;padding:16px" onclick="_runtime.wdStep=1;renderWithdrawModal()">Назад</button>';
   }else{
     const isCard=_runtime.wdBank!=='sbp';
-    content='<h3>'+(isCard?'РљР°СЂС‚Р°':'РўРµР»РµС„РѕРЅ')+'</h3><input type="tel" id="wd-dest" placeholder="'+(isCard?'0000 0000 0000 0000':'+7 (999) 000-00-00')+'" style="margin-bottom:16px;padding:16px;font-size:16px;letter-spacing:1px"><button class="btn btn-primary btn-full" style="padding:16px" onclick="submitWithdraw()">Отправить</button><button class="btn btn-ghost btn-full" style="margin-top:8px;padding:16px" onclick="_runtime.wdStep=2;renderWithdrawModal()">РќР°Р·Р°Рґ</button>';
+    content='<h3>'+(isCard?'Карта':'Телефон')+'</h3><input type="tel" id="wd-dest" placeholder="'+(isCard?'0000 0000 0000 0000':'+7 (999) 000-00-00')+'" style="margin-bottom:16px;padding:16px;font-size:16px;letter-spacing:1px"><button class="btn btn-primary btn-full" style="padding:16px" onclick="submitWithdraw()">Отправить</button><button class="btn btn-ghost btn-full" style="margin-top:8px;padding:16px" onclick="_runtime.wdStep=2;renderWithdrawModal()">Назад</button>';
   }
   openModal(content);
 }
 function nextWithdraw(){
   if(_runtime.wdStep===1){
     const a=document.getElementById('wd-amt').value;
-    if(!a||a<500||a>currentUser.balance)return toast('Недостаточно средств на балансе','error');
+    if(!a||a<500||a>currentUser.balance)return toast('Некорректная сумма','error');
     _runtime.wdAmount=Number(a);_runtime.wdStep=2;
   }else if(_runtime.wdStep===2){
     if(!_runtime.wdBank)return toast('Выберите банк','error');
@@ -1096,12 +1136,12 @@ function nextWithdraw(){
 }
 async function submitWithdraw(){
   const dest=document.getElementById('wd-dest').value;
-  if(!dest||dest.length<10)return toast('Неправильные реквизиты','error');
+  if(!dest||dest.length<10)return toast('Некорректные реквизиты','error');
   const btn=document.querySelector('button[onclick="submitWithdraw()"]');if(btn){btn.innerHTML='<div class="spinner"></div>';btn.disabled=true;}
   try{
     await apiRequest('/withdrawals','POST',{amount:_runtime.wdAmount,bank:_runtime.wdBank,card:dest});
     closeModal();
-    toast('Заявка создана, ожидайте перевод','success');
+    toast('Заявка на вывод создана, ожидайте','success');
     await syncData();
     render();
   }
@@ -1112,12 +1152,12 @@ async function submitWithdraw(){
 }
 
 function openPromoModal(){
-  openModal('<h3>'+I.tag+' РџСЂРѕРјРѕРєРѕРґ</h3><p>Р’РІРµРґРёС‚Рµ РєРѕРґ РґР»СЏ РїРѕР»СѓС‡РµРЅРёСЏ Р±РѕРЅСѓСЃР°</p><input id="promo-inp" placeholder="РџР РћРњРћРљРћР”" style="text-align:center;font-size:16px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px"><button class="btn btn-primary btn-full" onclick="submitPromo()">РђРєС‚РёРІРёСЂРѕРІР°С‚СЊ</button>');
+  openModal('<h3>'+I.tag+' Промокод</h3><p>Введите код для получения бонуса</p><input id="promo-inp" placeholder="ПРОМОКОД" style="text-align:center;font-size:16px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px"><button class="btn btn-primary btn-full" onclick="submitPromo()">Активировать</button>');
 }
 async function submitPromo(){
   const code=document.getElementById('promo-inp').value.toUpperCase();
   if(!code)return;
-  try{await apiRequest('/promocodes/redeem','POST',{code});closeModal();toast('Промокод активирован!','success');await syncData();render()}
+  try{await apiRequest('/promocodes/redeem','POST',{code});closeModal();toast('Бонус зачислен!','success');await syncData();render()}
   catch(e){toast(e.message,'error')}
 }
 
@@ -1128,18 +1168,19 @@ function openSafetyModal(){
 function renderSafetyContent(){
   const tab=_runtime.safetyTab||'about';
   let body='';
-  if(tab==='about')body='<div class="guarantee-badge">'+I.shield+' Р¤Р»Р°РµСЂ вЂ” РіР°СЂР°РЅС‚ СЃРґРµР»РєРё</div><div style="font-size:13.5px;line-height:1.7;color:var(--text-2);margin-bottom:14px"><b style="color:var(--text);display:block;margin-bottom:8px;font-size:14px">Р§С‚Рѕ С‚Р°РєРѕРµ Flayer?</b><p style="margin-bottom:10px">Flayer вЂ” СЌС‚Рѕ <b style="color:var(--text)">РјР°СЂРєРµС‚РїР»РµР№СЃ-РїРѕСЃСЂРµРґРЅРёРє</b> РґР»СЏ Р±РµР·РѕРїР°СЃРЅС‹С… СЃРґРµР»РѕРє РІ РёРіСЂР°С… Рё СЃРѕС†СЃРµС‚СЏС….</p><p style="margin-bottom:10px">РџРѕРєСѓРїР°С‚РµР»Рё Рё РїСЂРѕРґР°РІС†С‹ <b style="color:var(--text)">РЅР°С…РѕРґСЏС‚ РґСЂСѓРі РґСЂСѓРіР° РЅР° РґСЂСѓРіРёС… РїР»РѕС‰Р°РґРєР°С…</b>, РЅРѕ <b style="color:var(--yellow)">РґР»СЏ СЃР°РјРѕР№ СЃРґРµР»РєРё РїРµСЂРµС…РѕРґСЏС‚ РЅР° Flayer</b>.</p><p>Р’С‹ РЅРµ СЂРёСЃРєСѓРµС‚Рµ. РњС‹ Р·Р°С‰РёС‰Р°РµРј РѕР±Рµ СЃС‚РѕСЂРѕРЅС‹.</p></div><div class="warn-block">'+I.info+'<div><b>РљР°Рє РёСЃРєР°С‚СЊ</b>Р’РІРµРґРёС‚Рµ <b>@Р»РѕРіРёРЅ</b> РёР»Рё <b>#ID</b> РІ РїРѕРёСЃРєРµ.</div></div>';
-  else if(tab==='buy')body='<div class="step-block"><div class="num">1</div><div class="txt"><b>РќР°Р№РґРёС‚Рµ С‚РѕРІР°СЂ</b><span>Р§РµСЂРµР· РїРѕРёСЃРє @Р»РѕРіРёРЅ РёР»Рё #ID.</span></div></div><div class="step-block"><div class="num">2</div><div class="txt"><b>РџСЂРѕРІРµСЂСЊС‚Рµ РїСЂРѕРґР°РІС†Р°</b><span>Р РµР№С‚РёРЅРі, РѕС‚Р·С‹РІС‹.</span></div></div><div class="step-block"><div class="num">3</div><div class="txt"><b>РћРїР»Р°С‚РёС‚Рµ</b><span>Р”РµРЅСЊРіРё Р·Р°РјРѕСЂР°Р¶РёРІР°СЋС‚СЃСЏ (СЌСЃРєСЂРѕСѓ).</span></div></div><div class="step-block"><div class="num">4</div><div class="txt"><b>РџРѕР»СѓС‡РёС‚Рµ С‚РѕРІР°СЂ</b><span>Продавец РїРµСЂРµРґР°С‘С‚ РґР°РЅРЅС‹Рµ.</span></div></div><div class="step-block"><div class="num">5</div><div class="txt"><b>РџРѕРґС‚РІРµСЂРґРёС‚Рµ</b><span>Р”РµРЅСЊРіРё СѓС…РѕРґСЏС‚ РїСЂРѕРґР°РІС†Сѓ.</span></div></div>';
-  else if(tab==='sell')body='<div class="step-block"><div class="num">1</div><div class="txt"><b>РћРїСѓР±Р»РёРєСѓР№С‚Рµ С‚РѕРІР°СЂ</b><span>РќР°Р¶РјРёС‚Рµ В«+ РџСЂРѕРґР°С‚СЊВ» РІРЅРёР·Сѓ.</span></div></div><div class="step-block"><div class="num">2</div><div class="txt"><b>РџРѕР»СѓС‡РёС‚Рµ ID</b><span>РћС‚РїСЂР°РІСЊС‚Рµ ID РїРѕРєСѓРїР°С‚РµР»СЋ.</span></div></div><div class="step-block"><div class="num">3</div><div class="txt"><b>РћР¶РёРґР°Р№С‚Рµ РѕРїР»Р°С‚Сѓ</b><span>Р”РµРЅСЊРіРё Р·Р°РјРѕСЂРѕР¶РµРЅС‹.</span></div></div><div class="step-block"><div class="num">4</div><div class="txt"><b>РџРµСЂРµРґР°Р№С‚Рµ С‚РѕРІР°СЂ</b><span>РќР°Р¶РјРёС‚Рµ В«РџРµСЂРµРґР°С‚СЊВ».</span></div></div><div class="step-block"><div class="num">5</div><div class="txt"><b>РџРѕР»СѓС‡РёС‚Рµ РґРµРЅСЊРіРё</b><span>Чтобы открыть спор, нужно дождаться.</span></div></div>';
-  else if(tab==='guarantee')body='<div class="guarantee-badge">'+I.shield+' Р‘РµСЃРїР»Р°С‚РЅРѕ РґР»СЏ РєР»РёРµРЅС‚РѕРІ</div><div class="step-block"><div class="num">вњ“</div><div class="txt"><b>Р’РѕР·РІСЂР°С‚ СЃС‚РѕРёРјРѕСЃС‚Рё</b><span>Р’ СЃР»СѓС‡Р°Рµ РѕР±РјР°РЅР°.</span></div></div><div class="step-block"><div class="num">вњ“</div><div class="txt"><b>РЎ РїСЂРѕС†РµРЅС‚РѕРј</b><span>Р’РµСЂРЅС‘Рј СЃС‚РѕРёРјРѕСЃС‚СЊ + РїСЂРѕС†РµРЅС‚.</span></div></div><div class="step-block"><div class="num">вњ“</div><div class="txt"><b>РћР±Рµ СЃС‚РѕСЂРѕРЅС‹</b><span>РЎРїРѕСЂ вЂ” РѕР±Рµ СЃС‚РѕСЂРѕРЅС‹ РїРѕР»СѓС‡Р°СЋС‚ РґРµРЅСЊРіРё.</span></div></div>';
-  const tabs=[['about','рџ›Ў Рћ РЅР°СЃ'],['buy','рџ’° РљСѓРїРёС‚СЊ'],['sell','рџ“¦ РџСЂРѕРґР°С‚СЊ'],['guarantee','вњ… Р“Р°СЂР°РЅС‚РёСЏ']];
-  return '<h3 style="display:flex;align-items:center;gap:8px">'+I.key+' Р‘РµР·РѕРїР°СЃРЅРѕСЃС‚СЊ Flayer</h3><div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:14px">'+tabs.map(([k,l])=>'<button style="flex-shrink:0;padding:9px 14px;border-radius:999px;background:'+(tab===k?'var(--yellow)':'var(--surface-3)')+';font-size:12.5px;font-weight:700;color:'+(tab===k?'#111':'var(--text-2)')+'" onclick="switchSafetyTab(\''+k+'\')">'+l+'</button>').join('')+'</div><div>'+body+'</div><button class="btn btn-tg btn-full" style="margin-top:14px;background:#229ED9;color:#fff" onclick="window.open(\'https://t.me/flayer_tech\',\'_blank\',\'noopener\')">'+I.tg+' РџРѕРґРґРµСЂР¶РєР° @flayer_tech</button>';
+  if(tab==='about')body='<div class="guarantee-badge">'+I.shield+' Флаер — гарант сделки</div><div style="font-size:13.5px;line-height:1.7;color:var(--text-2);margin-bottom:14px"><b style="color:var(--text);display:block;margin-bottom:8px;font-size:14px">Что такое Flayer?</b><p style="margin-bottom:10px">Flayer — это <b style="color:var(--text)">маркетплейс-посредник</b> для безопасных сделок в играх и соцсетях.</p><p style="margin-bottom:10px">Покупатели и продавцы <b style="color:var(--text)">находят друг друга на других площадках</b>, но <b style="color:var(--yellow)">для самой сделки переходят на Flayer</b>.</p><p>Вы не рискуете. Мы защищаем обе стороны.</p></div><div class="warn-block">'+I.info+'<div><b>Как искать</b>Введите <b>@логин</b> или <b>#ID</b> в поиске.</div></div>';
+  else if(tab==='buy')body='<div class="step-block"><div class="num">1</div><div class="txt"><b>Найдите товар</b><span>Через поиск @логин или #ID.</span></div></div><div class="step-block"><div class="num">2</div><div class="txt"><b>Проверьте продавца</b><span>Рейтинг, отзывы.</span></div></div><div class="step-block"><div class="num">3</div><div class="txt"><b>Оплатите</b><span>Деньги замораживаются (эскроу).</span></div></div><div class="step-block"><div class="num">4</div><div class="txt"><b>Получите товар</b><span>Продавец передаёт данные.</span></div></div><div class="step-block"><div class="num">5</div><div class="txt"><b>Подтвердите</b><span>Деньги уходят продавцу.</span></div></div>';
+  else if(tab==='sell')body='<div class="step-block"><div class="num">1</div><div class="txt"><b>Опубликуйте товар</b><span>Нажмите «+ Продать» внизу.</span></div></div><div class="step-block"><div class="num">2</div><div class="txt"><b>Получите ID</b><span>Отправьте ID покупателю.</span></div></div><div class="step-block"><div class="num">3</div><div class="txt"><b>Ожидайте оплату</b><span>Деньги заморожены.</span></div></div><div class="step-block"><div class="num">4</div><div class="txt"><b>Передайте товар</b><span>Нажмите «Передать».</span></div></div><div class="step-block"><div class="num">5</div><div class="txt"><b>Получите деньги</b><span>После подтверждения.</span></div></div>';
+  else if(tab==='guarantee')body='<div class="guarantee-badge">'+I.shield+' Бесплатно для клиентов</div><div class="step-block"><div class="num">✓</div><div class="txt"><b>Возврат стоимости</b><span>В случае обмана.</span></div></div><div class="step-block"><div class="num">✓</div><div class="txt"><b>С процентом</b><span>Вернём стоимость + процент.</span></div></div><div class="step-block"><div class="num">✓</div><div class="txt"><b>Обе стороны</b><span>Спор — обе стороны получают деньги.</span></div></div>';
+  const tabs=[['about','🛡 О нас'],['buy','💰 Купить'],['sell','📦 Продать'],['guarantee','✅ Гарантия']];
+  return '<h3 style="display:flex;align-items:center;gap:8px">'+I.key+' Безопасность Flayer</h3><div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:14px">'+tabs.map(([k,l])=>'<button style="flex-shrink:0;padding:9px 14px;border-radius:999px;background:'+(tab===k?'var(--yellow)':'var(--surface-3)')+';font-size:12.5px;font-weight:700;color:'+(tab===k?'#111':'var(--text-2)')+'" onclick="switchSafetyTab(\''+k+'\')">'+l+'</button>').join('')+'</div><div>'+body+'</div><button class="btn btn-tg btn-full" style="margin-top:14px;background:#229ED9;color:#fff" onclick="window.open(\'https://t.me/flayer_tech\',\'_blank\',\'noopener\')">'+I.tg+' Поддержка @flayer_tech</button>';
 }
 function switchSafetyTab(t){_runtime.safetyTab=t;const el=document.getElementById('safety-modal');if(el)el.innerHTML=renderSafetyContent()}
 function openSupport(){apiRequest('/chats/support','POST').then(r=>go('chat/'+r.chatId)).catch(e=>toast(e.message,'error'))}
-// ================= РђР”РњРРќРљРђ =================
+
+// ================= АДМИНКА =================
 function adminDispatcher(sub,id){
-  if(!currentUser||currentUser.role!=='admin')return '<div class="empty"><h3>Р”РѕСЃС‚СѓРї</h3></div>';
+  if(!currentUser||currentUser.role!=='admin')return '<div class="empty"><h3>Доступ</h3></div>';
   if(sub==='')return adminScreen();
   if(sub==='users')return adminUsersScreen();
   if(sub==='user')return adminUserScreen(id);
@@ -1147,56 +1188,55 @@ function adminDispatcher(sub,id){
   if(sub==='finance')return adminFinanceScreen();
   if(sub==='disputes')return adminDisputesScreen();
   if(sub==='settings')return adminSettingsScreen();
-  return '<div class="empty"><h3>Р Р°Р·РґРµР» РЅРµ РЅР°Р№РґРµРЅ</h3></div>';
+  return '<div class="empty"><h3>Раздел не найден</h3></div>';
 }
 function adminScreen(){
-  return '<div class="admin-hero"><h2>'+I.shieldBig+' РђРґРјРёРЅ-РїР°РЅРµР»СЊ</h2><p>'+esc(currentUser.login)+'</p></div><div class="admin-stats"><div class="admin-stat"><b>'+adminDashboard.users+'</b><span>Р®Р·РµСЂРѕРІ</span></div><div class="admin-stat"><b>'+adminDashboard.disputes+'</b><span>РЎРїРѕСЂРѕРІ</span></div><div class="admin-stat"><b>'+adminDashboard.topups+'</b><span>РџРѕРїРѕР»РЅРµРЅРёР№</span></div><div class="admin-stat"><b>'+adminDashboard.withdrawals+'</b><span>Р’С‹РІРѕРґРѕРІ</span></div></div><div class="admin-menu"><div class="admin-menu-item" onclick="go(\'admin/users\')"><div class="ico">'+I.users+'</div><div class="info">РџРѕР»СЊР·РѕРІР°С‚РµР»Рё</div><div class="val">'+adminUsers.length+'</div></div><div class="admin-menu-item" onclick="go(\'admin/products\')"><div class="ico">'+I.pack+'</div><div class="info">РўРѕРІР°СЂС‹</div><div class="val">'+adminProducts.length+'</div></div><div class="admin-menu-item" onclick="go(\'admin/finance\')"><div class="ico">'+I.wallet+'</div><div class="info">Р¤РёРЅР°РЅСЃС‹</div><div class="val">'+(adminWd.length+adminTopups.length)+'</div></div><div class="admin-menu-item" onclick="go(\'admin/disputes\')"><div class="ico">'+I.scale+'</div><div class="info">РЎРїРѕСЂС‹</div><div class="val">'+adminDisputesList.length+'</div></div><div class="admin-menu-item" onclick="go(\'admin/settings\')"><div class="ico">'+I.set+'</div><div class="info">РќР°СЃС‚СЂРѕР№РєРё</div><div class="val"></div></div></div>';
+  return '<div class="admin-hero"><h2>'+I.shieldBig+' Админ-панель</h2><p>'+esc(currentUser.login)+'</p></div><div class="admin-stats"><div class="admin-stat"><b>'+adminDashboard.users+'</b><span>Юзеров</span></div><div class="admin-stat"><b>'+adminDashboard.disputes+'</b><span>Споров</span></div><div class="admin-stat"><b>'+adminDashboard.topups+'</b><span>Пополнений</span></div><div class="admin-stat"><b>'+adminDashboard.withdrawals+'</b><span>Выводов</span></div></div><div class="admin-menu"><div class="admin-menu-item" onclick="go(\'admin/users\')"><div class="ico">'+I.users+'</div><div class="info">Пользователи</div><div class="val">'+adminUsers.length+'</div></div><div class="admin-menu-item" onclick="go(\'admin/products\')"><div class="ico">'+I.pack+'</div><div class="info">Товары</div><div class="val">'+adminProducts.length+'</div></div><div class="admin-menu-item" onclick="go(\'admin/finance\')"><div class="ico">'+I.wallet+'</div><div class="info">Финансы</div><div class="val">'+(adminWd.length+adminTopups.length)+'</div></div><div class="admin-menu-item" onclick="go(\'admin/disputes\')"><div class="ico">'+I.scale+'</div><div class="info">Споры</div><div class="val">'+adminDisputesList.length+'</div></div><div class="admin-menu-item" onclick="go(\'admin/settings\')"><div class="ico">'+I.set+'</div><div class="info">Настройки</div><div class="val"></div></div></div>';
 }
 function adminUsersScreen(){
-  if(!adminUsers.length)return '<div class="empty-mini">РќРµС‚ РїРѕР»СЊР·РѕРІР°С‚РµР»РµР№</div>';
+  if(!adminUsers.length)return '<div class="empty-mini">Нет пользователей</div>';
   return adminUsers.map(u=>'<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center" onclick="go(\'admin/user/'+u.id+'\')"><div><b>'+esc(u.name)+'</b> <span style="font-size:12px;color:var(--text-2)">@'+esc(u.login)+'</span><br><span style="font-size:12px;color:var(--yellow)">'+fmt(u.balance)+'</span></div><div style="color:var(--text-3)">'+I.chev+'</div></div>').join('');
 }
 function adminUserScreen(id){
   const u=adminUsers.find(x=>x.id===id);
-  if(!u)return '<div class="empty"><h3>РќРµ РЅР°Р№РґРµРЅ</h3></div>';
-  return '<div class="profile-head"><div class="ava">'+(u.avatar?'<img src="'+u.avatar+'">':esc(u.name[0]))+'</div><div style="flex:1"><h2>'+esc(u.name)+'</h2><div class="sub">@'+esc(u.login)+'</div></div></div><div class="wallet-card"><div class="lbl">Р‘Р°Р»Р°РЅСЃ</div><div class="val">'+fmt(u.balance)+'</div></div><div class="admin-action-grid"><div class="admin-action success" onclick="adminGiveMoney(\''+u.id+'\')">'+I.plus+' РќР°С‡РёСЃР»РёС‚СЊ</div><div class="admin-action info" onclick="adminEditStats(\''+u.id+'\')">'+I.edit+' РЎС‚Р°С‚РёСЃС‚РёРєР°</div><div class="admin-action '+(u.is_frozen?'warn':'info')+'" onclick="adminFreeze(\''+u.id+'\')">'+I.lock+' '+(u.is_frozen?'Р Р°Р·РјРѕСЂ':'Р—Р°РјРѕСЂ')+'</div><div class="admin-action '+(u.is_blocked?'success':'danger')+'" onclick="adminBan(\''+u.id+'\')">'+(u.is_blocked?I.check+' Р Р°Р·Р±Р»РѕРє':'Р—Р°Р±Р»РѕРє')+'</div><div class="admin-action warn" onclick="adminPwd(\''+u.id+'\')">'+I.lock+' РџР°СЂРѕР»СЊ</div><div class="admin-action info" onclick="adminImpersonate(\''+u.id+'\')">'+I.eye+' Р’РѕР№С‚Рё РєР°Рє</div></div>';
+  if(!u)return '<div class="empty"><h3>Не найден</h3></div>';
+  return '<div class="profile-head"><div class="ava">'+(u.avatar?'<img src="'+u.avatar+'">':esc(u.name[0]))+'</div><div style="flex:1"><h2>'+esc(u.name)+'</h2><div class="sub">@'+esc(u.login)+'</div></div></div><div class="wallet-card"><div class="lbl">Баланс</div><div class="val">'+fmt(u.balance)+'</div></div><div class="admin-action-grid"><div class="admin-action success" onclick="adminGiveMoney(\''+u.id+'\')">'+I.plus+' Начислить</div><div class="admin-action info" onclick="adminEditStats(\''+u.id+'\')">'+I.edit+' Статистика</div><div class="admin-action '+(u.is_frozen?'warn':'info')+'" onclick="adminFreeze(\''+u.id+'\')">'+I.lock+' '+(u.is_frozen?'Размор':'Замор')+'</div><div class="admin-action '+(u.is_blocked?'success':'danger')+'" onclick="adminBan(\''+u.id+'\')">'+(u.is_blocked?I.check+' Разблок':'Заблок')+'</div><div class="admin-action warn" onclick="adminPwd(\''+u.id+'\')">'+I.lock+' Пароль</div><div class="admin-action info" onclick="adminImpersonate(\''+u.id+'\')">'+I.eye+' Войти как</div></div>';
 }
 function adminProductsScreen(){
-  if(!adminProducts.length) return '<div class="empty-mini">РќРµС‚ С‚РѕРІР°СЂРѕРІ</div>';
-  return adminProducts.map(p=>'<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><div><b>'+esc(p.title)+'</b><br><span style="font-size:12px;color:var(--text-2)">'+esc(p.seller_name||'')+' В· '+fmt(p.price)+'</span></div><button class="btn btn-sm btn-ghost" style="color:var(--red)" onclick="adminDelProd(\''+p.id+'\')">РЈРґР°Р»РёС‚СЊ</button></div>').join('');
+  if(!adminProducts.length) return '<div class="empty-mini">Нет товаров</div>';
+  return adminProducts.map(p=>'<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><div><b>'+esc(p.title)+'</b><br><span style="font-size:12px;color:var(--text-2)">'+esc(p.seller_name||'')+' · '+fmt(p.price)+'</span></div><button class="btn btn-sm btn-ghost" style="color:var(--red)" onclick="adminDelProd(\''+p.id+'\')">Удалить</button></div>').join('');
 }
 function adminFinanceScreen(){
-  let h='<div style="font-size:16px;font-weight:800;margin-bottom:10px">РџРѕРїРѕР»РЅРµРЅРёСЏ</div>';
-  h+=adminTopups.map(t=>'<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+esc(t.login)+'</b><b style="color:var(--green)">+'+fmt(t.amount)+'</b></div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-sm btn-primary" style="flex:1" onclick="adminApproveTop(\''+t.id+'\')">Р—Р°С‡РёСЃР»РёС‚СЊ</button><button class="btn btn-sm btn-ghost" style="flex:1;color:var(--red)" onclick="adminRejectTop(\''+t.id+'\')">РћС‚РєР»РѕРЅРёС‚СЊ</button></div></div>').join('')||'<div class="empty-mini">РќРµС‚</div>';
+  let h='<div style="font-size:16px;font-weight:800;margin-bottom:10px">Пополнения</div>';
+  h+=adminTopups.map(t=>'<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+esc(t.login)+'</b><b style="color:var(--green)">+'+fmt(t.amount)+'</b></div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-sm btn-primary" style="flex:1" onclick="adminApproveTop(\''+t.id+'\')">Зачислить</button><button class="btn btn-sm btn-ghost" style="flex:1;color:var(--red)" onclick="adminRejectTop(\''+t.id+'\')">Отклонить</button></div></div>').join('')||'<div class="empty-mini">Нет</div>';
 
-  h+='<div style="font-size:16px;font-weight:800;margin:20px 0 10px">Р’С‹РІРѕРґС‹</div>';
-  h+=adminWd.map(w=>'<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+esc(w.login)+'</b><b style="color:var(--yellow)">'+fmt(w.amount)+'</b></div><div style="font-size:12px;color:var(--text-2);margin:4px 0">Р‘Р°РЅРє: '+esc(w.bank||'-')+' | РљР°СЂС‚Р°: '+esc(w.card_number||'-')+'</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-sm btn-primary" style="flex:1" onclick="adminApproveWd(\''+w.id+'\')">Р’С‹РїР»Р°С‚РёС‚СЊ</button><button class="btn btn-sm btn-ghost" style="flex:1;color:var(--red)" onclick="adminRejectWd(\''+w.id+'\')">РћС‚РєР»РѕРЅРёС‚СЊ</button></div></div>').join('')||'<div class="empty-mini">РќРµС‚</div>';
+    h+=adminWd.map(w=>'<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+esc(w.login)+'</b><b style="color:var(--yellow)">'+fmt(w.amount)+'</b></div><div style="font-size:12px;color:var(--text-2);margin:4px 0">Банк: '+esc(w.bank||'-')+' | Карта: '+esc(w.card_number||'-')+'</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-sm btn-primary" style="flex:1" onclick="adminApproveWd(\''+w.id+'\')">Выплатить</button><button class="btn btn-sm btn-ghost" style="flex:1;color:var(--red)" onclick="adminRejectWd(\''+w.id+'\')">Отклонить</button></div></div>').join('')||'<div class="empty-mini">Нет</div>';
   return h;
 }
 function adminDisputesScreen(){
-  if(!adminDisputesList.length) return '<div class="empty-mini">РЎРїРѕСЂРѕРІ РЅРµС‚</div>';
-  return adminDisputesList.map(o=>'<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px"><b>'+esc(o.title)+'</b><div style="font-size:12px;color:var(--text-2);margin-bottom:8px">Покупатель: '+esc(o.buyer_name)+' | Продавец: '+esc(o.seller_name)+'</div><button class="btn btn-sm btn-primary btn-full" onclick="go(\'chat/\'+o.chat_id)">Перейти в чат СЃРїРѕСЂР°</button></div>').join('');
+  if(!adminDisputesList.length) return '<div class="empty-mini">Споров нет</div>';
+  return adminDisputesList.map(o=>'<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px"><b>'+esc(o.title)+'</b><div style="font-size:12px;color:var(--text-2);margin-bottom:8px">Покупатель: '+esc(o.buyer_name)+' | Продавец: '+esc(o.seller_name)+'</div><button class="btn btn-sm btn-primary btn-full" onclick="go(\'chat/\'+o.chat_id)">Перейти в чат спора</button></div>').join('');
 }
 function adminSettingsScreen(){
-  return '<div class="field"><label>РќРѕРјРµСЂ РєР°СЂС‚С‹ РґР»СЏ РїРѕРїРѕР»РЅРµРЅРёР№</label><input id="adm-card" value="'+esc(STORE.cardNumber||'')+'"><button class="btn btn-primary btn-full" style="margin-top:10px" onclick="adminSaveCard()">Сохранить РєР°СЂС‚Сѓ</button></div><div style="margin-top:20px"><div class="field"><label>Р Р°СЃСЃС‹Р»РєР°</label><input id="adm-bc-title" placeholder="Р—Р°РіРѕР»РѕРІРѕРє" style="margin-bottom:8px"><textarea id="adm-bc-text" placeholder="РўРµРєСЃС‚"></textarea></div><button class="btn btn-ghost btn-full" style="margin-top:10px" onclick="adminBroadcast()">Отправить РІСЃРµРј</button></div>';
+  return '<div class="field"><label>Номер карты для пополнений</label><input id="adm-card" value="'+esc(STORE.cardNumber||'')+'"><button class="btn btn-primary btn-full" style="margin-top:10px" onclick="adminSaveCard()">Сохранить карту</button></div><div style="margin-top:20px"><div class="field"><label>Рассылка</label><input id="adm-bc-title" placeholder="Заголовок" style="margin-bottom:8px"><textarea id="adm-bc-text" placeholder="Текст"></textarea></div><button class="btn btn-ghost btn-full" style="margin-top:10px" onclick="adminBroadcast()">Отправить всем</button></div>';
 }
 
 async function adminDelProd(id){if(!confirm('Удалить?'))return;try{await apiRequest('/admin/products/'+id,'DELETE');toast('Удалено');await syncData();render()}catch(e){toast(e.message,'error')}}
 async function adminApproveWd(id){try{await apiRequest('/admin/withdrawals/'+id+'/approve','POST');toast('Выплачено');await syncData();render()}catch(e){toast(e.message,'error')}}
 async function adminRejectWd(id){try{await apiRequest('/admin/withdrawals/'+id+'/reject','POST');toast('Отклонено');await syncData();render()}catch(e){toast(e.message,'error')}}
-async function adminApproveTop(id){try{await apiRequest('/admin/topups/'+id+'/approve','POST');toast('Одобрено');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function adminApproveTop(id){try{await apiRequest('/admin/topups/'+id+'/approve','POST');toast('Зачислено');await syncData();render()}catch(e){toast(e.message,'error')}}
 async function adminRejectTop(id){try{await apiRequest('/admin/topups/'+id+'/reject','POST');toast('Отклонено');await syncData();render()}catch(e){toast(e.message,'error')}}
-async function adminGiveMoney(id){const a=prompt('Введите сумму:');if(!a)return;try{await apiRequest('/admin/users/'+id+'/money','POST',{amount:Number(a)});toast('Начислено');await syncData();render()}catch(e){toast(e.message,'error')}}
-async function adminEditStats(id){const d=prompt('РљРѕР»-РІРѕ СЃРґРµР»РѕРє:');const days=prompt('Р”РЅРµР№ РЅР° РїР»Р°С‚С„РѕСЂРјРµ:');if(!d)return;try{await apiRequest('/admin/users/'+id+'/stats','POST',{deals:Number(d),days:Number(days)});toast('Сохранено');await syncData();render()}catch(e){toast(e.message,'error')}}
-async function adminFreeze(id){try{await apiRequest('/admin/users/'+id+'/freeze','POST');toast('Заморожено');await syncData();render()}catch(e){toast(e.message,'error')}}
-async function adminBan(id){try{await apiRequest('/admin/users/'+id+'/ban','POST');toast('Заморожено');await syncData();render()}catch(e){toast(e.message,'error')}}
-async function adminPwd(id){const p=prompt('Введите новый пароль:');if(!p)return;try{await apiRequest('/admin/users/'+id+'/pwd','POST',{pwd:p});toast('Пароль изменен');render()}catch(e){toast(e.message,'error')}}
-async function adminImpersonate(id){if(!confirm('Войти в аккаунт этого пользователя?'))return;try{const r=await apiRequest('/admin/users/'+id+'/impersonate','POST');localStorage.setItem('flayer_token',r.token);currentUser=r.user;await syncData();toast('Вы вошли как '+r.user.name);location.hash='#/home';render()}catch(e){toast(e.message,'error')}}
-async function adminResolve(id, decision){if(!confirm('Р РµС€РµРЅРёРµ: '+decision+'?'))return;try{await apiRequest('/admin/disputes/'+id+'/resolve','POST',{decision});toast('Спор решен');await syncData();go('admin/disputes')}catch(e){toast(e.message,'error')}}
+async function adminGiveMoney(id){const a=prompt('Сумма начисления:');if(!a)return;try{await apiRequest('/admin/users/'+id+'/money','POST',{amount:Number(a)});toast('Начислено');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function adminEditStats(id){const d=prompt('Кол-во сделок:');const days=prompt('Дней на платформе:');if(!d)return;try{await apiRequest('/admin/users/'+id+'/stats','POST',{deals:Number(d),days:Number(days)});toast('Сохранено');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function adminFreeze(id){try{await apiRequest('/admin/users/'+id+'/freeze','POST');toast('Готово');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function adminBan(id){try{await apiRequest('/admin/users/'+id+'/ban','POST');toast('Готово');await syncData();render()}catch(e){toast(e.message,'error')}}
+async function adminPwd(id){const p=prompt('Новый пароль:');if(!p)return;try{await apiRequest('/admin/users/'+id+'/pwd','POST',{pwd:p});toast('Пароль изменен');render()}catch(e){toast(e.message,'error')}}
+async function adminImpersonate(id){if(!confirm('Войти под юзером?'))return;try{const r=await apiRequest('/admin/users/'+id+'/impersonate','POST');localStorage.setItem('flayer_token',r.token);currentUser=r.user;await syncData();toast('Вы вошли как '+r.user.name);location.hash='#/home';render()}catch(e){toast(e.message,'error')}}
+async function adminResolve(id, decision){if(!confirm('Решение: '+decision+'?'))return;try{await apiRequest('/admin/disputes/'+id+'/resolve','POST',{decision});toast('Спор решен');await syncData();go('admin/disputes')}catch(e){toast(e.message,'error')}}
 async function adminSaveCard(){const c=document.getElementById('adm-card').value;try{await apiRequest('/admin/settings/card','POST',{card:c});toast('Сохранено');await syncData();render()}catch(e){toast(e.message,'error')}}
-async function adminBroadcast(){const t=document.getElementById('adm-bc-title').value;const x=document.getElementById('adm-bc-text').value;if(!t||!x)return toast('Заполните заголовок и текст','error');try{await apiRequest('/admin/broadcast','POST',{title:t,text:x});toast('Рассылка отправлена');render()}catch(e){toast(e.message,'error')}}
+async function adminBroadcast(){const t=document.getElementById('adm-bc-title').value;const x=document.getElementById('adm-bc-text').value;if(!t||!x)return toast('Заполните поля','error');try{await apiRequest('/admin/broadcast','POST',{title:t,text:x});toast('Отправлено');render()}catch(e){toast(e.message,'error')}}
 
-// ================= МЕССЕНДЖЕР (8 ЭКРАНОВ) =================
+// ================= ЛОГИКА ПРОДАЖИ (8 ШАГОВ) =================
 let sellForm = { step: 1, game: '', category: '', image: null, title: '', desc: '', chars: {}, dataType: 'login', login: '', password: '', supercellId: '', price: '', agree: false };
 
 function getSellSteps() {
@@ -1212,37 +1252,37 @@ function sellScreen(){
   const totalSteps = steps.length;
   
   let title = '';
-  if(currentStepName === 'game') title = 'РРіСЂР°';
-  if(currentStepName === 'category') title = 'РљР°С‚РµРіРѕСЂРёСЏ';
-  if(currentStepName === 'photo') title = 'Р¤РѕС‚Рѕ';
-  if(currentStepName === 'desc') title = 'РћРїРёСЃР°РЅРёРµ';
-  if(currentStepName === 'chars') title = 'РҐР°СЂР°РєС‚РµСЂРёСЃС‚РёРєРё';
-  if(currentStepName === 'data') title = 'Р”Р°РЅРЅС‹Рµ';
-  if(currentStepName === 'price') title = 'Р¦РµРЅР°';
-  if(currentStepName === 'publish') title = 'Р“РѕС‚РѕРІРѕ';
+  if(currentStepName === 'game') title = 'Игра';
+  if(currentStepName === 'category') title = 'Категория';
+  if(currentStepName === 'photo') title = 'Фото';
+  if(currentStepName === 'desc') title = 'Описание';
+  if(currentStepName === 'chars') title = 'Характеристики';
+  if(currentStepName === 'data') title = 'Данные';
+  if(currentStepName === 'price') title = 'Цена';
+  if(currentStepName === 'publish') title = 'Готово';
 
   let content = '';
 
   if(currentStepName === 'game') {
     content = `
-      <h2 style="font-size:20px; font-weight:800; margin-bottom:20px;">Р§С‚Рѕ РїСЂРѕРґР°С‘С‚Рµ?</h2>
+      <h2 style="font-size:20px; font-weight:800; margin-bottom:20px;">Что продаёте?</h2>
       <div class="option-item ${sellForm.game==='coc'?'active':''}" onclick="setSellField('game','coc')">
-        <div class="left"><div class="emj" style="background:#2b3a4a;color:#fff;font-size:11px">COC</div><div class="tx"><b>Clash of Clans</b><span>РђРєРєР°СѓРЅС‚С‹</span></div></div>
+        <div class="left"><div class="emj" style="background:#2b3a4a;color:#fff;font-size:11px">COC</div><div class="tx"><b>Clash of Clans</b><span>Аккаунты</span></div></div>
         <div class="radio-ic ${sellForm.game==='coc'?'on':''}"></div>
       </div>
       <div class="option-item ${sellForm.game==='other'?'active':''}" onclick="setSellField('game','other')">
-        <div class="left"><div class="emj">...</div><div class="tx"><b>Р”СЂСѓРіРѕРµ</b></div></div>
+        <div class="left"><div class="emj">...</div><div class="tx"><b>Другое</b></div></div>
         <div class="radio-ic ${sellForm.game==='other'?'on':''}"></div>
       </div>`;
   }
 
   if(currentStepName === 'category') {
     const cats = [
-      {id:'accounts', name:'РђРєРєР°СѓРЅС‚С‹', short:'РђРљ'}, {id:'clans', name:'РљР»Р°РЅС‹', short:'РљР›'},
-      {id:'gold', name:'Р“РѕР»Рґ РїР°СЃСЃ', short:'Р—Рћ'}, {id:'gems', name:'Р“РµРјС‹', short:'Р“Р•'},
-      {id:'services', name:'РЈСЃР»СѓРіРё', short:'РЈРЎ'}, {id:'other', name:'Р”СЂСѓРіРѕРµ', short:'Р”Р '}
+      {id:'accounts', name:'Аккаунты', short:'АК'}, {id:'clans', name:'Кланы', short:'КЛ'},
+      {id:'gold', name:'Голд пасс', short:'ЗО'}, {id:'gems', name:'Гемы', short:'ГЕ'},
+      {id:'services', name:'Услуги', short:'УС'}, {id:'other', name:'Другое', short:'ДР'}
     ];
-    content = `<h2 style="font-size:20px; font-weight:800; margin-bottom:20px;">РљР°С‚РµРіРѕСЂРёСЏ</h2>` + 
+    content = `<h2 style="font-size:20px; font-weight:800; margin-bottom:20px;">Категория</h2>` + 
     cats.map(c => `
       <div class="option-item ${sellForm.category===c.id?'active':''}" onclick="setSellField('category','${c.id}')">
         <div class="left"><div class="emj">${c.short}</div><div class="tx"><b>${c.name}</b></div></div>
@@ -1253,11 +1293,11 @@ function sellScreen(){
 
   if(currentStepName === 'photo') {
     content = `
-      <h2 style="font-size:20px; font-weight:800; margin-bottom:10px; text-align:center">Р¤РѕС‚Рѕ ${sellForm.image ? '1' : '0'}/10</h2>
-      <div style="text-align:center; margin-bottom:20px; color:var(--text-2); font-size:13px;">РџРµСЂРІРѕРµ С„РѕС‚Рѕ Р±СѓРґРµС‚ РіР»Р°РІРЅС‹Рј</div>
+      <h2 style="font-size:20px; font-weight:800; margin-bottom:10px; text-align:center">Фото ${sellForm.image ? '1' : '0'}/10</h2>
+      <div style="text-align:center; margin-bottom:20px; color:var(--text-2); font-size:13px;">Первое фото будет главным</div>
       <div class="upload-box" onclick="document.getElementById('sell-image-file').click()" style="margin:0">
         <div id="sell-img-preview" style="margin-bottom:8px;">${sellForm.image ? `<img src="${sellForm.image}" style="width:100px; height:100px; object-fit:cover; border-radius:12px; margin:0 auto;">` : I.img}</div>
-        <div class="txt">${sellForm.image ? 'РР·РјРµРЅРёС‚СЊ С„РѕС‚Рѕ' : 'Р—Р°РіСЂСѓР·РёС‚СЊ С„РѕС‚Рѕ'}</div>
+        <div class="txt">${sellForm.image ? 'Изменить фото' : 'Загрузить фото'}</div>
       </div>
       <input type="file" id="sell-image-file" accept="image/*" style="display:none" onchange="handleSellImage(event)">
     `;
@@ -1266,13 +1306,13 @@ function sellScreen(){
   if(currentStepName === 'desc') {
     content = `
       <div class="field" style="margin-bottom:16px">
-        <label>РќРђР—Р’РђРќРР•</label>
-        <input id="sf-title" value="${esc(sellForm.title)}" placeholder="Tx 15 С„СѓР»Р»" maxlength="80" oninput="sellForm.title=this.value; document.getElementById('title-len').innerText=this.value.length+'/80'; document.getElementById('btn-next-step').disabled = !this.value;">
+        <label>НАЗВАНИЕ</label>
+        <input id="sf-title" value="${esc(sellForm.title)}" placeholder="Tx 15 фулл" maxlength="80" oninput="sellForm.title=this.value; document.getElementById('title-len').innerText=this.value.length+'/80'; document.getElementById('btn-next-step').disabled = !this.value;">
         <div style="text-align:right; font-size:11px; color:var(--text-3); margin-top:4px;" id="title-len">${sellForm.title.length}/80</div>
       </div>
       <div class="field">
-        <label>РћРџРРЎРђРќРР•</label>
-        <textarea id="sf-desc" placeholder="РџРѕРґСЂРѕР±РЅРѕРµ РѕРїРёСЃР°РЅРёРµ С‚РѕРІР°СЂР°..." style="min-height:200px" oninput="sellForm.desc=this.value">${esc(sellForm.desc)}</textarea>
+        <label>ОПИСАНИЕ</label>
+        <textarea id="sf-desc" placeholder="Подробное описание товара..." style="min-height:200px" oninput="sellForm.desc=this.value">${esc(sellForm.desc)}</textarea>
       </div>
     `;
   }
@@ -1280,19 +1320,19 @@ function sellScreen(){
   if(currentStepName === 'chars') {
     const c = sellForm.chars;
     content = `
-      <h2 style="font-size:20px; font-weight:800; margin-bottom:20px;">РЈСЂРѕРІРµРЅСЊ РґРµСЂРµРІРЅРё</h2>
+      <h2 style="font-size:20px; font-weight:800; margin-bottom:20px;">Уровень деревни</h2>
       <div class="grid" style="gap:12px; margin-bottom:20px">
-        <div class="field"><label>РўРҐ</label><input value="${c.th||''}" oninput="sellForm.chars.th=this.value" placeholder="0-95"></div>
-        <div class="field"><label>Р”РµСЂРµРІРЅСЏ</label><input value="${c.village||''}" oninput="sellForm.chars.village=this.value"></div>
+        <div class="field"><label>ТХ</label><input value="${c.th||''}" oninput="sellForm.chars.th=this.value" placeholder="0-95"></div>
+        <div class="field"><label>Деревня</label><input value="${c.village||''}" oninput="sellForm.chars.village=this.value"></div>
       </div>
-      <h2 style="font-size:20px; font-weight:800; margin-bottom:20px;">Р“РµСЂРѕРё</h2>
+      <h2 style="font-size:20px; font-weight:800; margin-bottom:20px;">Герои</h2>
       <div class="grid" style="gap:12px">
-        <div class="field"><label>РљРѕСЂРѕР»СЊ</label><input value="${c.king||''}" oninput="sellForm.chars.king=this.value" placeholder="0-95"></div>
-        <div class="field"><label>РљРѕСЂРѕР»РµРІР°</label><input value="${c.queen||''}" oninput="sellForm.chars.queen=this.value" placeholder="0-95"></div>
-        <div class="field"><label>РҐСЂР°РЅРёС‚РµР»СЊ</label><input value="${c.warden||''}" oninput="sellForm.chars.warden=this.value" placeholder="0-95"></div>
-        <div class="field"><label>Р§РµРјРїРёРѕРЅРєР°</label><input value="${c.champion||''}" oninput="sellForm.chars.champion=this.value" placeholder="0-95"></div>
-        <div class="field"><label>РњРёРЅСЊРѕРЅ</label><input value="${c.minion||''}" oninput="sellForm.chars.minion=this.value" placeholder="0-95"></div>
-        <div class="field"><label>Р”СЂР°РєРѕРЅ</label><input value="${c.dragon||''}" oninput="sellForm.chars.dragon=this.value" placeholder="0-95"></div>
+        <div class="field"><label>Король</label><input value="${c.king||''}" oninput="sellForm.chars.king=this.value" placeholder="0-95"></div>
+        <div class="field"><label>Королева</label><input value="${c.queen||''}" oninput="sellForm.chars.queen=this.value" placeholder="0-95"></div>
+        <div class="field"><label>Хранитель</label><input value="${c.warden||''}" oninput="sellForm.chars.warden=this.value" placeholder="0-95"></div>
+        <div class="field"><label>Чемпионка</label><input value="${c.champion||''}" oninput="sellForm.chars.champion=this.value" placeholder="0-95"></div>
+        <div class="field"><label>Миньон</label><input value="${c.minion||''}" oninput="sellForm.chars.minion=this.value" placeholder="0-95"></div>
+        <div class="field"><label>Дракон</label><input value="${c.dragon||''}" oninput="sellForm.chars.dragon=this.value" placeholder="0-95"></div>
       </div>
     `;
   }
@@ -1300,16 +1340,16 @@ function sellScreen(){
   if(currentStepName === 'data') {
     content = `
       <div class="tabs" style="margin-bottom:20px">
-        <button class="tab-item ${sellForm.dataType==='login'?'on':''}" onclick="sellForm.dataType='login'; render()">Р›РѕРіРёРЅ/РџР°СЂРѕР»СЊ</button>
-        <button class="tab-item ${sellForm.dataType==='supercell'?'on':''}" onclick="sellForm.dataType='supercell'; render()">РЎРјРµРЅР° Supercell ID</button>
+        <button class="tab-item ${sellForm.dataType==='login'?'on':''}" onclick="sellForm.dataType='login'; render()">Логин/Пароль</button>
+        <button class="tab-item ${sellForm.dataType==='supercell'?'on':''}" onclick="sellForm.dataType='supercell'; render()">Смена Supercell ID</button>
       </div>
       ${sellForm.dataType === 'login' ? `
-        <div class="warn-block" style="margin-bottom:16px">${I.info}<div>Р”Р°РЅРЅС‹Рµ СЃРєСЂС‹С‚С‹ РґРѕ РѕРїР»Р°С‚С‹</div></div>
-        <div class="field" style="margin-bottom:12px"><label>Р›РћР“РРќ</label><input oninput="sellForm.login=this.value" value="${sellForm.login}"></div>
-        <div class="field"><label>РџРђР РћР›Р¬</label><input oninput="sellForm.password=this.value" value="${sellForm.password}"></div>
+        <div class="warn-block" style="margin-bottom:16px">${I.info}<div>Данные скрыты до оплаты</div></div>
+        <div class="field" style="margin-bottom:12px"><label>ЛОГИН</label><input oninput="sellForm.login=this.value" value="${sellForm.login}"></div>
+        <div class="field"><label>ПАРОЛЬ</label><input oninput="sellForm.password=this.value" value="${sellForm.password}"></div>
       ` : `
         <div style="background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3); color:var(--green); padding:14px; border-radius:12px; font-size:13px; font-weight:700; display:flex; align-items:center; gap:10px;">
-           ${I.checkC} Р’С‹ СЃРјРµРЅРёС‚Рµ Supercell ID РЅР° РїРѕС‡С‚Сѓ РїРѕРєСѓРїР°С‚РµР»СЏ
+           ${I.checkC} Вы смените Supercell ID на почту покупателя
         </div>
       `}
     `;
@@ -1318,14 +1358,14 @@ function sellScreen(){
   if(currentStepName === 'price') {
     content = `
       <div style="background:var(--surface-2); border-radius:16px; padding:16px; display:flex; align-items:center; margin-bottom:16px; border:1px solid var(--border)">
-        <input type="number" id="sf-price" value="${sellForm.price}" oninput="sellForm.price=this.value; document.getElementById('you-get').innerText='Вы получите '+ (this.value||0) +' в‚Ѕ'; document.getElementById('btn-next-step').disabled = (!this.value || Number(this.value) <= 0);" placeholder="0" style="background:transparent; border:none; font-size:28px; font-weight:800; padding:0; width:100%; outline:none;">
-        <span style="font-size:28px; font-weight:800; color:var(--text-3);">в‚Ѕ</span>
+        <input type="number" id="sf-price" value="${sellForm.price}" oninput="sellForm.price=this.value; document.getElementById('you-get').innerText='Вы получите '+ (this.value||0) +' ₽'; document.getElementById('btn-next-step').disabled = (!this.value || Number(this.value) <= 0);" placeholder="0" style="background:transparent; border:none; font-size:28px; font-weight:800; padding:0; width:100%; outline:none;">
+        <span style="font-size:28px; font-weight:800; color:var(--text-3);">₽</span>
       </div>
       <div style="display:flex; justify-content:space-between; color:var(--text-2); font-size:14px; margin-bottom:12px;">
-        <span>РљРѕРјРёСЃСЃРёСЏ (0%)</span><span>0 в‚Ѕ</span>
+        <span>Комиссия (0%)</span><span>0 ₽</span>
       </div>
       <div style="display:flex; justify-content:space-between; font-weight:800; font-size:16px; background:var(--surface); padding:16px; border-radius:12px;">
-        <span>Вы получите</span><span id="you-get" style="color:var(--green)">${sellForm.price || 0} в‚Ѕ</span>
+        <span>Вы получите</span><span id="you-get" style="color:var(--green)">${sellForm.price || 0} ₽</span>
       </div>
     `;
   }
@@ -1333,13 +1373,13 @@ function sellScreen(){
   if(currentStepName === 'publish') {
     content = `
       <div style="background:var(--surface-2); border-radius:16px; padding:16px; margin-bottom:16px;">
-        <div style="font-size:12px; color:var(--text-2); text-transform:uppercase; font-weight:700; margin-bottom:8px;">${sellForm.game === 'coc' ? 'coc' : 'other'} В· ${sellForm.category}</div>
+        <div style="font-size:12px; color:var(--text-2); text-transform:uppercase; font-weight:700; margin-bottom:8px;">${sellForm.game === 'coc' ? 'coc' : 'other'} · ${sellForm.category}</div>
         <div style="font-size:18px; font-weight:800; margin-bottom:8px;">${esc(sellForm.title)}</div>
         <div style="font-size:24px; font-weight:800; color:var(--yellow);">${fmt(Number(sellForm.price))}</div>
       </div>
       <div class="check-row">
         <input type="checkbox" id="sf-agree" onchange="sellForm.agree=this.checked; document.getElementById('btn-next-step').disabled = !this.checked;" ${sellForm.agree?'checked':''}>
-        <label for="sf-agree" style="font-weight:700">РџРѕРґС‚РІРµСЂР¶РґР°СЋ РїСЂР°РІРёР»Р°</label>
+        <label for="sf-agree" style="font-weight:700">Подтверждаю правила</label>
       </div>
     `;
   }
@@ -1358,7 +1398,7 @@ function sellScreen(){
       <button class="ib" onclick="sellPrev()" ${sellForm.step===1?'disabled style="opacity:0"':''}>${I.back}</button>
       <div style="text-align:center">
         <div style="font-weight:800; font-size:16px;">${title}</div>
-        <div style="font-size:12px; color:var(--text-2);">РЁР°Рі ${sellForm.step} РёР· ${totalSteps}</div>
+        <div style="font-size:12px; color:var(--text-2);">Шаг ${sellForm.step} из ${totalSteps}</div>
       </div>
       <button class="ib" onclick="go('home')">${I.x}</button>
     </div>
@@ -1373,7 +1413,7 @@ function sellScreen(){
 
   <div style="position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:var(--bg); padding:14px; padding-bottom:calc(14px + env(safe-area-inset-bottom)); z-index:100;">
     <button id="btn-next-step" class="btn btn-primary btn-full" style="padding:16px; font-size:16px;" onclick="sellNext()" ${isNextDisabled?'disabled':''}>
-      ${currentStepName === 'publish' ? 'РћРїСѓР±Р»РёРєРѕРІР°С‚СЊ' : 'Р”Р°Р»РµРµ'}
+      ${currentStepName === 'publish' ? 'Опубликовать' : 'Далее'}
     </button>
   </div>`;
 }
@@ -1383,8 +1423,8 @@ function sellNext() {
   const steps = getSellSteps();
   const current = steps[sellForm.step - 1];
   if (current === 'publish') { submitProduct(); return; }
-  if (current === 'desc' && !sellForm.title) return toast('Заполните название товара', 'error');
-  if (current === 'price' && (!sellForm.price || Number(sellForm.price) <= 0)) return toast('Заполните цену', 'error');
+  if (current === 'desc' && !sellForm.title) return toast('Введите название', 'error');
+  if (current === 'price' && (!sellForm.price || Number(sellForm.price) <= 0)) return toast('Введите цену', 'error');
   sellForm.step++;
   renderView(getRoute());
 }
@@ -1419,11 +1459,11 @@ async function submitProduct(){
     go('product/' + res.id);
   } catch (e) {
     toast(e.message, 'error');
-    if(btn){ btn.innerText = 'РћРїСѓР±Р»РёРєРѕРІР°С‚СЊ'; btn.disabled = false; }
+    if(btn){ btn.innerText = 'Опубликовать'; btn.disabled = false; }
   }
 }
 
-// ================= Р РћРЈРўРРќР“ Р Р—РђРџРЈРЎРљ =================
+// ================= РОУТИНГ И ЗАПУСК =================
 async function screenForRoute(r){
   if(r.path==='home') return homeScreen();
   if(r.path==='sell') return sellScreen();
@@ -1451,6 +1491,56 @@ window.addEventListener('load', async () => {
   }
   render();
 });
+
+
+// ====== PULL TO REFRESH ======
+let touchStartY = 0;
+let isPulling = false;
+const viewEl = document.getElementById('view');
+
+viewEl.addEventListener('touchstart', (e) => {
+  if (viewEl.scrollTop === 0) {
+    touchStartY = e.touches[0].clientY;
+    isPulling = true;
+  }
+}, { passive: true });
+
+viewEl.addEventListener('touchmove', (e) => {
+  if (!isPulling) return;
+  const touchY = e.touches[0].clientY;
+  const distance = touchY - touchStartY;
+  
+  if (distance > 0 && viewEl.scrollTop === 0) {
+    if (e.cancelable) e.preventDefault();
+    // Визуальный эффект (сдвигаем контент)
+    if(distance < 120) {
+      viewEl.style.transform = `translateY(${distance * 0.4}px)`;
+      viewEl.style.transition = 'none';
+    }
+  }
+}, { passive: false });
+
+viewEl.addEventListener('touchend', async (e) => {
+  if (!isPulling) return;
+  const touchY = e.changedTouches[0].clientY;
+  const distance = touchY - touchStartY;
+  
+  viewEl.style.transform = '';
+  viewEl.style.transition = 'transform 0.3s ease';
+
+  if (distance > 80 && viewEl.scrollTop === 0) {
+    // Триггер обновления
+    toast('Обновление...', 'info');
+    await syncData();
+    render();
+    // Можно добавить вибрацию
+    if(navigator.vibrate) navigator.vibrate(50);
+  }
+  isPulling = false;
+});
+
+
+
 </script>
 </body>
 </html>

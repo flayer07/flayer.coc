@@ -27,7 +27,7 @@ app.use('/api/promocodes', require('./routes/promocodes'));
 app.use('/api/withdrawals', require('./routes/withdrawals'));
 app.use('/api/users', require('./routes/users'));
 // ВАЖНО: Добавляем роут загрузки файлов
-app.use('/api/upload', require('./routes/upload')); 
+
 
 // Если запрос начинается с /api, но не совпал ни с одним роутом — возвращаем JSON
 app.use('/api', (req, res) => res.status(404).json({ error: 'API метод не найден' }));
