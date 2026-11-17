@@ -590,7 +590,7 @@ function homeScreen(){
   
   if(myProds.length) h += '<div class="section-title">'+I.tag+'<span>Мои товары</span></div><div class="grid">'+myProds.map(productCard).join('')+'</div>';
   h += '<div class="section-title">'+I.shop+'<span>Flyer Shop</span></div>';
-  h += flyerProds.length ? '<div class="grid">'+flyerProds.map(productCard).join('')+'</div>' : '<div class="empty-mini">Товаров нет</div>';
+  h += flyerProds.length ? '<div class="grid">'+flyerProds.map(productCard).join('')+'</div>' : '<div class="empty-mini">У вас товаров нет</div>';
   
   // Запускаем изменение онлайна каждые 3 секунды
   setTimeout(() => {
