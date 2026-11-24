@@ -16,7 +16,7 @@ router.get('/', auth, async (req, res) => {
       FROM chats c
       JOIN users u1 ON c.seller_id = u1.id
       JOIN users u2 ON c.buyer_id = u2.id
-      WHERE c.buyer_id=$1 OR c.seller_id=$1
+      WHERE c.buyer_id=$1 OR c.seller_id=$1 OR (c.type='support' AND $2='admin')
       ORDER BY COALESCE((SELECT created_at FROM messages WHERE chat_id=c.id ORDER BY created_at DESC LIMIT 1), c.created_at) DESC
     `, [req.user.id]);
     res.json(rows);
