@@ -42,7 +42,7 @@ router.post('/buy', auth, async (req, res) => {
     if (!p) throw new Error('Товар не найден');
     if (p.seller_id === req.user.id) throw new Error('Нельзя купить свой товар');
     const user = (await c.query("SELECT balance FROM users WHERE id=$1 FOR UPDATE", [req.user.id])).rows[0];
-    if (user.balance < p.price) throw new Error('Недостаточно средств');
+    if (Number(user.balance) < Number(p.price)) throw new Error('Недостаточно средств');
 
     await c.query("UPDATE users SET balance = balance - $1 WHERE id=$2", [p.price, req.user.id]);
     await c.query("UPDATE products SET status='sold' WHERE id=$1", [p.id]);
