@@ -201,4 +201,12 @@ router.delete('/users/:id', auth, adminAuth, async (req, res) => {
     res.json({ ok: true });
   } catch(e) { await c.query('ROLLBACK'); res.status(500).json({error: e.message}); } finally { c.release(); }
 });
+
+router.post('/promocodes', auth, adminAuth, async (req, res) => {
+  const { code, amount, max_uses } = req.body;
+  try {
+    await pool.query("INSERT INTO promocodes (code, amount, max_uses) VALUES ($1, $2, $3)", [code.toUpperCase(), amount, max_uses || 100]);
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: 'Ошибка (возможно, код уже есть)' }); }
+});
 module.exports = router;
