@@ -1246,13 +1246,19 @@ async function adminUserScreen(id){
 
     return `<div class="profile-head"><div class="ava">${u.avatar?'<img src="'+u.avatar+'">':esc(u.name[0])}</div><div style="flex:1"><h2>${esc(u.name)}</h2><div class="sub">@${esc(u.login)} · ${fmt(u.balance)}</div></div></div>
     <div class="wallet-card"><div class="lbl">Баланс</div><div class="val">${fmt(u.balance)}</div></div>
+    
     <div class="admin-action-grid">
-      <div class="admin-action success" onclick="adminGiveMoney('${u.id}')">+ Начислить</div>
-      <div class="admin-action danger" onclick="adminDeleteUser('${u.id}')">🗑 Удалить юзера</div>
+      <div class="admin-action success" onclick="adminGiveMoney('${u.id}')">${I.plus} Начислить</div>
+      <div class="admin-action info" onclick="adminEditStats('${u.id}')">${I.edit} Статистика</div>
+      <div class="admin-action ${u.is_frozen?'warn':'info'}" onclick="adminFreeze('${u.id}')">${I.lock} ${u.is_frozen?'Размор':'Замор'}</div>
+      <div class="admin-action ${u.is_blocked?'success':'danger'}" onclick="adminBan('${u.id}')">${u.is_blocked?I.check+' Разблок':'Заблок'}</div>
+      <div class="admin-action warn" onclick="adminPwd('${u.id}')">${I.lock} Пароль</div>
+      <div class="admin-action info" onclick="adminImpersonate('${u.id}')">${I.eye} Войти как</div>
+      <div class="admin-action danger" style="grid-column: span 2" onclick="adminDeleteUser('${u.id}')">🗑 Удалить пользователя</div>
     </div>
     <div class="section-title">Заказы</div><div style="margin-bottom:20px">${ordersHtml}</div>
-    <div class="section-title">Товары</div><div>${prodsHtml}</div>`;
-  } catch(e) { return '<div class="empty"><h3>Ошибка загрузки</h3></div>'; }
+    <div class="section-title">Товары</div><div>${prods}</div>`;
+  } catch(e) { return '<div class="empty"><h3>Ошибка загрузки</h3><p>'+e.message+'</p></div>'; }
 }
 function adminProductsScreen(){
   if(!adminProducts.length) return '<div class="empty-mini">Нет товаров</div>';
