@@ -878,6 +878,11 @@ async function chatScreen(id){
         </div>
         <div class="order-info-new"><p>СТАТУС</p><h3 style="color:${c}">● ${st}</h3></div>
         <div class="order-info-new"><p>СУММА ЗАКАЗА</p><h3 style="font-size:24px">${fmt(o.price)}</h3></div>
+        ${o.game_data && Object.keys(o.game_data).length > 0 ? `
+        <div class="order-info-new" style="background:var(--surface-2); padding:15px; border-radius:12px; border:1px solid var(--border); margin-bottom:20px;">
+        <p style="color:var(--yellow);">🔑 ДАННЫЕ ТОВАРА</p>
+        ${Object.entries(o.game_data).map(([key, val]) => `<div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:13px;"><span style="color:var(--text-2);">${key}:</span> <b>${esc(val)}</b></div>`).join('')}
+        </div>` : ''}
         ${actionButtons}
         <button class="order-action-btn support" onclick="openSupport()" style="margin-top:20px">◈ Вызвать поддержку</button>
       </div>
@@ -1199,10 +1204,25 @@ function adminUsersScreen(){
   if(!adminUsers.length)return '<div class="empty-mini">Нет пользователей</div>';
   return adminUsers.map(u=>'<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center" onclick="go(\'admin/user/'+u.id+'\')"><div><b>'+esc(u.name)+'</b> <span style="font-size:12px;color:var(--text-2)">@'+esc(u.login)+'</span><br><span style="font-size:12px;color:var(--yellow)">'+fmt(u.balance)+'</span></div><div style="color:var(--text-3)">'+I.chev+'</div></div>').join('');
 }
-function adminUserScreen(id){
-  const u=adminUsers.find(x=>x.id===id);
-  if(!u)return '<div class="empty"><h3>Не найден</h3></div>';
-  return '<div class="profile-head"><div class="ava">'+(u.avatar?'<img src="'+u.avatar+'">':esc(u.name[0]))+'</div><div style="flex:1"><h2>'+esc(u.name)+'</h2><div class="sub">@'+esc(u.login)+'</div></div></div><div class="wallet-card"><div class="lbl">Баланс</div><div class="val">'+fmt(u.balance)+'</div></div><div class="admin-action-grid"><div class="admin-action success" onclick="adminGiveMoney(\''+u.id+'\')">'+I.plus+' Начислить</div><div class="admin-action info" onclick="adminEditStats(\''+u.id+'\')">'+I.edit+' Статистика</div><div class="admin-action '+(u.is_frozen?'warn':'info')+'" onclick="adminFreeze(\''+u.id+'\')">'+I.lock+' '+(u.is_frozen?'Размор':'Замор')+'</div><div class="admin-action '+(u.is_blocked?'success':'danger')+'" onclick="adminBan(\''+u.id+'\')">'+(u.is_blocked?I.check+' Разблок':'Заблок')+'</div><div class="admin-action warn" onclick="adminPwd(\''+u.id+'\')">'+I.lock+' Пароль</div><div class="admin-action info" onclick="adminImpersonate(\''+u.id+'\')">'+I.eye+' Войти как</div></div>';
+async function adminUserScreen(id){
+  try {
+    const data = await apiRequest('/admin/users/'+id);
+    const u = data.user;
+    const orders = data.orders || [];
+    const prods = data.products || [];
+    
+    let ordersHtml = orders.map(o => `<div style="padding:10px; background:var(--surface-2); border-radius:8px; margin-bottom:5px; font-size:12px;"><b>${esc(o.title||'Товар')}</b> · ${fmt(o.price)} · <span style="color:${o.status==='CONFIRMED'?'var(--green)':'var(--yellow)'}">${o.status}</span></div>`).join('') || 'Нет заказов';
+    let prodsHtml = prods.map(p => `<div style="padding:10px; background:var(--surface-2); border-radius:8px; margin-bottom:5px; font-size:12px;"><b>${esc(p.title)}</b> · ${fmt(p.price)} · ${p.status}</div>`).join('') || 'Нет товаров';
+
+    return `<div class="profile-head"><div class="ava">${u.avatar?'<img src="'+u.avatar+'">':esc(u.name[0])}</div><div style="flex:1"><h2>${esc(u.name)}</h2><div class="sub">@${esc(u.login)} · ${fmt(u.balance)}</div></div></div>
+    <div class="wallet-card"><div class="lbl">Баланс</div><div class="val">${fmt(u.balance)}</div></div>
+    <div class="admin-action-grid">
+      <div class="admin-action success" onclick="adminGiveMoney('${u.id}')">+ Начислить</div>
+      <div class="admin-action danger" onclick="adminDeleteUser('${u.id}')">🗑 Удалить юзера</div>
+    </div>
+    <div class="section-title">Заказы</div><div style="margin-bottom:20px">${ordersHtml}</div>
+    <div class="section-title">Товары</div><div>${prodsHtml}</div>`;
+  } catch(e) { return '<div class="empty"><h3>Ошибка загрузки</h3></div>'; }
 }
 function adminProductsScreen(){
   if(!adminProducts.length) return '<div class="empty-mini">Нет товаров</div>';
