@@ -76,13 +76,13 @@ router.post('/users/:id/pwd', auth, adminAuth, async (req, res) => {
 
 router.post('/users/:id/impersonate', auth, adminAuth, async (req, res) => {
   try {
-    const user = (await pool.query("SELECT id, login, name, role, balance, avatar FROM users WHERE id=$1", [req.params.id])).rows[0];
+    const user = (await pool.query("SELECT id, login, name, role, balance, avatar, token_version FROM users WHERE id=$1", [req.params.id])).rows[0];
     if (!user) return res.status(404).json({ error: 'Юзер не найден' });
-    const token = jwt.sign({ id: user.id, role: user.role }, SECRET, { expiresIn: '7d' });
+    // Важно: добавляем tv (token_version), иначе middleware/auth.js не пустит!
+    const token = jwt.sign({ id: user.id, role: user.role, tv: user.token_version || 1 }, SECRET, { expiresIn: '7d' });
     res.json({ token, user });
   } catch (e) { res.status(500).json({ error: 'Ошибка' }); }
 });
-
 router.post('/users/:id/stats', auth, adminAuth, async (req, res) => {
   const { deals, days } = req.body;
   try { await pool.query('UPDATE users SET deals=$1, days_on_platform=$2 WHERE id=$3', [deals, days, req.params.id]); res.json({ ok: true }); } catch (e) { res.status(500).json({ error: 'Ошибка' }); }
