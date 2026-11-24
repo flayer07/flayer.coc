@@ -1199,11 +1199,23 @@ function adminDispatcher(sub,id){
 }
 function adminScreen(){
   return '<div class="admin-hero"><h2>'+I.shieldBig+' Админ-панель</h2><p>'+esc(currentUser.login)+'</p></div><div class="admin-stats"><div class="admin-stat"><b>'+adminDashboard.users+'</b><span>Юзеров</span></div><div class="admin-stat"><b>'+adminDashboard.disputes+'</b><span>Споров</span></div><div class="admin-stat"><b>'+adminDashboard.topups+'</b><span>Пополнений</span></div><div class="admin-stat"><b>'+adminDashboard.withdrawals+'</b><span>Выводов</span></div></div><div class="admin-menu"><div class="admin-menu-item" onclick="go(\'admin/users\')"><div class="ico">'+I.users+'</div><div class="info">Пользователи</div><div class="val">'+adminUsers.length+'</div></div><div class="admin-menu-item" onclick="go(\'admin/products\')"><div class="ico">'+I.pack+'</div><div class="info">Товары</div><div class="val">'+adminProducts.length+'</div></div><div class="admin-menu-item" onclick="go(\'admin/finance\')"><div class="ico">'+I.wallet+'</div><div class="info">Финансы</div><div class="val">'+(adminWd.length+adminTopups.length)+'</div></div><div class="admin-menu-item" onclick="go(\'admin/disputes\')"><div class="ico">'+I.scale+'</div><div class="info">Споры</div><div class="val">'+adminDisputesList.length+'</div></div><div class="admin-menu-item" onclick="go(\'admin/settings\')"><div class="ico">'+I.set+'</div><div class="info">Настройки</div><div class="val"></div></div></div>';
+  <div class="admin-menu-item" onclick="adminPromoModal()"><div class="ico">🎁</div><div class="info">Промокоды</div></div>
+}
+function adminPromoModal() {
+  openModal('<h3>Создать промокод</h3><input id="p-code" placeholder="КОД" style="text-transform:uppercase; margin-bottom:10px;"><input id="p-amount" type="number" placeholder="Сумма (₽)" style="margin-bottom:10px;"><button class="btn btn-primary btn-full" onclick="createPromo()">Создать</button>');
+}
+async function createPromo() {
+  const code = document.getElementById('p-code').value;
+  const amount = document.getElementById('p-amount').value;
+  if(!code || !amount) return;
+  try { await apiRequest('/admin/promocodes', 'POST', {code, amount}); closeModal(); toast('Промокод создан', 'success'); }
+  catch(e) { toast(e.message, 'error'); }
 }
 function adminUsersScreen(){
   if(!adminUsers.length)return '<div class="empty-mini">Нет пользователей</div>';
   return adminUsers.map(u=>'<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center" onclick="go(\'admin/user/'+u.id+'\')"><div><b>'+esc(u.name)+'</b> <span style="font-size:12px;color:var(--text-2)">@'+esc(u.login)+'</span><br><span style="font-size:12px;color:var(--yellow)">'+fmt(u.balance)+'</span></div><div style="color:var(--text-3)">'+I.chev+'</div></div>').join('');
 }
+  
 async function adminUserScreen(id){
   try {
     const data = await apiRequest('/admin/users/'+id);
@@ -1226,7 +1238,25 @@ async function adminUserScreen(id){
 }
 function adminProductsScreen(){
   if(!adminProducts.length) return '<div class="empty-mini">Нет товаров</div>';
-  return adminProducts.map(p=>'<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><div><b>'+esc(p.title)+'</b><br><span style="font-size:12px;color:var(--text-2)">'+esc(p.seller_name||'')+' · '+fmt(p.price)+'</span></div><button class="btn btn-sm btn-ghost" style="color:var(--red)" onclick="adminDelProd(\''+p.id+'\')">Удалить</button></div>').join('');
+  return adminProducts.map(p=>`<div style="background:var(--surface);padding:12px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+    <div onclick="adminEditProduct('${p.id}', '${esc(p.title)}', ${p.price})" style="flex:1;cursor:pointer">
+      <b>${esc(p.title)}</b><br><span style="font-size:12px;color:var(--text-2)">${esc(p.seller_name||'')} · ${fmt(p.price)}</span>
+    </div>
+    <button class="btn btn-sm btn-ghost" style="color:var(--red)" onclick="event.stopPropagation(); adminDelProd('${p.id}')">Удалить</button>
+  </div>`).join('');
+}
+function adminEditProduct(id, title, price) {
+  openModal(`<h3>Редактировать</h3>
+    <input id="ep-title" value="${title}" style="margin-bottom:10px;">
+    <input id="ep-price" type="number" value="${price}" style="margin-bottom:10px;">
+    <button class="btn btn-primary btn-full" onclick="saveAdminEdit('${id}')">Сохранить</button>`);
+}
+async function saveAdminEdit(id) {
+  const title = document.getElementById('ep-title').value;
+  const price = document.getElementById('ep-price').value;
+  // Тут нужно добавить бэкенд роут для обновления товара админом
+  try { await apiRequest('/admin/products/'+id, 'PUT', {title, price}); closeModal(); toast('Сохранено'); syncData().then(render); }
+  catch(e) { toast(e.message, 'error'); }
 }
 function adminFinanceScreen(){
   let h='<div style="font-size:16px;font-weight:800;margin-bottom:10px">Пополнения</div>';
@@ -1241,6 +1271,12 @@ function adminDisputesScreen(){
 }
 function adminSettingsScreen(){
   return '<div class="field"><label>Номер карты для пополнений</label><input id="adm-card" value="'+esc(STORE.cardNumber||'')+'"><button class="btn btn-primary btn-full" style="margin-top:10px" onclick="adminSaveCard()">Сохранить карту</button></div><div style="margin-top:20px"><div class="field"><label>Рассылка</label><input id="adm-bc-title" placeholder="Заголовок" style="margin-bottom:8px"><textarea id="adm-bc-text" placeholder="Текст"></textarea></div><button class="btn btn-ghost btn-full" style="margin-top:10px" onclick="adminBroadcast()">Отправить всем</button></div>';
+}
+
+async function adminDeleteUser(id) {
+  if(!confirm('ВНИМАНИЕ! Удалить пользователя и ВСЕ его товары/заказы навсегда?')) return;
+  try { await apiRequest('/admin/users/'+id, 'DELETE'); toast('Удален', 'success'); adminUsers = adminUsers.filter(u=>u.id!==id); go('admin/users'); }
+  catch(e) { toast(e.message, 'error'); }
 }
 
 async function adminDelProd(id){if(!confirm('Удалить?'))return;try{await apiRequest('/admin/products/'+id,'DELETE');toast('Удалено');await syncData();render()}catch(e){toast(e.message,'error')}}
@@ -1486,7 +1522,7 @@ async function submitProduct(){
 }
 
 // ================= РОУТИНГ И ЗАПУСК =================
-async function screenForRoute(r){
+  async function screenForRoute(r){
   if(r.path==='home') return homeScreen();
   if(r.path==='sell') return sellScreen();
   if(r.path==='chats') return chatsScreen();
