@@ -36,10 +36,13 @@ router.get('/users', auth, adminAuth, async (req, res) => {
 
 router.get('/users/:id', auth, adminAuth, async (req, res) => {
   try {
-    const user = (await pool.query("SELECT id, login, name, balance, role, is_blocked, is_frozen, avatar FROM users WHERE id=$1", [req.params.id])).rows[0];
+    const user = (await pool.query("SELECT * FROM users WHERE id=$1", [req.params.id])).rows[0];
     if (!user) return res.status(404).json({ error: 'Юзер не найден' });
+    
     const orders = (await pool.query("SELECT * FROM orders WHERE buyer_id=$1 OR seller_id=$1 ORDER BY created_at DESC", [req.params.id])).rows;
-    res.json({ user, orders });
+    const products = (await pool.query("SELECT * FROM products WHERE seller_id=$1", [req.params.id])).rows;
+    
+    res.json({ user, orders, products });
   } catch (e) { res.status(500).json({ error: 'Ошибка' }); }
 });
 
@@ -184,4 +187,18 @@ router.post('/settings/card', auth, adminAuth, async (req, res) => {
   try { await pool.query("UPDATE settings SET value=$1 WHERE key='card_number'", [req.body.card]); res.json({ ok: true }); } catch (e) { res.status(500).json({ error: 'Ошибка' }); }
 });
 
+router.delete('/users/:id', auth, adminAuth, async (req, res) => {
+  const c = await pool.connect();
+  try {
+    await c.query('BEGIN');
+    // Удаляем все связанные данные
+    await c.query("DELETE FROM messages WHERE sender_id=$1 OR chat_id IN (SELECT id FROM chats WHERE seller_id=$1 OR buyer_id=$1)", [req.params.id]);
+    await c.query("DELETE FROM chats WHERE seller_id=$1 OR buyer_id=$1", [req.params.id]);
+    await c.query("DELETE FROM orders WHERE buyer_id=$1 OR seller_id=$1", [req.params.id]);
+    await c.query("DELETE FROM products WHERE seller_id=$1", [req.params.id]);
+    await c.query("DELETE FROM users WHERE id=$1", [req.params.id]);
+    await c.query('COMMIT');
+    res.json({ ok: true });
+  } catch(e) { await c.query('ROLLBACK'); res.status(500).json({error: e.message}); } finally { c.release(); }
+});
 module.exports = router;
