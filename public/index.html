@@ -1198,8 +1198,26 @@ function adminDispatcher(sub,id){
   return '<div class="empty"><h3>Раздел не найден</h3></div>';
 }
 function adminScreen(){
-  return '<div class="admin-hero"><h2>'+I.shieldBig+' Админ-панель</h2><p>'+esc(currentUser.login)+'</p></div><div class="admin-stats"><div class="admin-stat"><b>'+adminDashboard.users+'</b><span>Юзеров</span></div><div class="admin-stat"><b>'+adminDashboard.disputes+'</b><span>Споров</span></div><div class="admin-stat"><b>'+adminDashboard.topups+'</b><span>Пополнений</span></div><div class="admin-stat"><b>'+adminDashboard.withdrawals+'</b><span>Выводов</span></div></div><div class="admin-menu"><div class="admin-menu-item" onclick="go(\'admin/users\')"><div class="ico">'+I.users+'</div><div class="info">Пользователи</div><div class="val">'+adminUsers.length+'</div></div><div class="admin-menu-item" onclick="go(\'admin/products\')"><div class="ico">'+I.pack+'</div><div class="info">Товары</div><div class="val">'+adminProducts.length+'</div></div><div class="admin-menu-item" onclick="go(\'admin/finance\')"><div class="ico">'+I.wallet+'</div><div class="info">Финансы</div><div class="val">'+(adminWd.length+adminTopups.length)+'</div></div><div class="admin-menu-item" onclick="go(\'admin/disputes\')"><div class="ico">'+I.scale+'</div><div class="info">Споры</div><div class="val">'+adminDisputesList.length+'</div></div><div class="admin-menu-item" onclick="go(\'admin/settings\')"><div class="ico">'+I.set+'</div><div class="info">Настройки</div><div class="val"></div></div></div>';
-  <div class="admin-menu-item" onclick="adminPromoModal()"><div class="ico">🎁</div><div class="info">Промокоды</div></div>
+  return `
+  <div class="admin-hero">
+    <h2>${I.shieldBig} Админ-панель</h2>
+    <p>${esc(currentUser.login)}</p>
+  </div>
+  <div class="admin-stats">
+    <div class="admin-stat"><b>${adminDashboard.users}</b><span>Юзеров</span></div>
+    <div class="admin-stat"><b>${adminDashboard.disputes}</b><span>Споров</span></div>
+    <div class="admin-stat"><b>${adminDashboard.topups}</b><span>Пополнений</span></div>
+    <div class="admin-stat"><b>${adminDashboard.withdrawals}</b><span>Выводов</span></div>
+  </div>
+  <div class="admin-menu">
+    <div class="admin-menu-item" onclick="go('admin/users')"><div class="ico">${I.users}</div><div class="info">Пользователи</div><div class="val">${adminUsers.length}</div></div>
+    <div class="admin-menu-item" onclick="go('admin/products')"><div class="ico">${I.pack}</div><div class="info">Товары</div><div class="val">${adminProducts.length}</div></div>
+    <div class="admin-menu-item" onclick="go('admin/finance')"><div class="ico">${I.wallet}</div><div class="info">Финансы</div><div class="val">${adminWd.length+adminTopups.length}</div></div>
+    <div class="admin-menu-item" onclick="go('admin/disputes')"><div class="ico">${I.scale}</div><div class="info">Споры</div><div class="val">${adminDisputesList.length}</div></div>
+    <div class="admin-menu-item" onclick="go('admin/settings')"><div class="ico">${I.set}</div><div class="info">Настройки</div><div class="val"></div></div>
+    <div class="admin-menu-item" onclick="adminPromoModal()"><div class="ico">🎁</div><div class="info">Промокоды</div></div>
+  </div>
+  `;
 }
 function adminPromoModal() {
   openModal('<h3>Создать промокод</h3><input id="p-code" placeholder="КОД" style="text-transform:uppercase; margin-bottom:10px;"><input id="p-amount" type="number" placeholder="Сумма (₽)" style="margin-bottom:10px;"><button class="btn btn-primary btn-full" onclick="createPromo()">Создать</button>');
