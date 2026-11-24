@@ -6,7 +6,7 @@ const { auth } = require('../middleware/auth');
 // 1. ПОЛУЧИТЬ СПИСОК ВСЕХ ЧАТОВ (с подсчетом непрочитанных)
 router.get('/', auth, async (req, res) => {
   try {
-    const { rows } = await pool.query(`
+    let query = `
       SELECT c.*, 
              u1.name as seller_name, u1.login as seller_login, u1.avatar as seller_avatar,
              u2.name as buyer_name, u2.login as buyer_login, u2.avatar as buyer_avatar,
@@ -16,9 +16,18 @@ router.get('/', auth, async (req, res) => {
       FROM chats c
       JOIN users u1 ON c.seller_id = u1.id
       JOIN users u2 ON c.buyer_id = u2.id
-      WHERE c.buyer_id=$1 OR c.seller_id=$1 OR (c.type='support' AND $2='admin')
-      ORDER BY COALESCE((SELECT created_at FROM messages WHERE chat_id=c.id ORDER BY created_at DESC LIMIT 1), c.created_at) DESC
-    `, [req.user.id]);
+    `;
+    
+    let params = [req.user.id];
+    
+    // Если это АДМИН - показываем все чаты. Если юзер - только его.
+    if (req.user.role !== 'admin') {
+      query += ` WHERE c.buyer_id=$1 OR c.seller_id=$1`;
+    }
+    
+    query += ` ORDER BY COALESCE((SELECT created_at FROM messages WHERE chat_id=c.id ORDER BY created_at DESC LIMIT 1), c.created_at) DESC`;
+
+    const { rows } = await pool.query(query, params);
     res.json(rows);
   } catch (e) { 
     console.error('Ошибка получения чатов:', e);
