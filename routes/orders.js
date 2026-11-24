@@ -13,7 +13,7 @@ router.get('/settings', async (req, res) => {
 router.get('/', auth, async (req, res) => {
   try {
     const { rows } = await pool.query(`
-      SELECT o.*, p.title, p.code, p.image, c.id as chat_id 
+      SELECT o.*, p.title, p.code, p.image, p.game_data, c.id as chat_id 
       FROM orders o 
       JOIN products p ON o.product_id = p.id 
       LEFT JOIN chats c ON c.order_id = o.id
