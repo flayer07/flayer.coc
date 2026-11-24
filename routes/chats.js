@@ -38,18 +38,22 @@ router.get('/', auth, async (req, res) => {
 // 2. ПОЛУЧИТЬ СООБЩЕНИЯ КОНКРЕТНОГО ЧАТА (и пометить как прочитанные)
 router.get('/:id', auth, async (req, res) => {
   try {
-    const chat = (await pool.query("SELECT * FROM chats WHERE id=$1 AND (buyer_id=$2 OR seller_id=$2)", [req.params.id, req.user.id])).rows[0];
+    let query = "SELECT * FROM chats WHERE id=$1";
+    let params = [req.params.id];
+    
+    // Если это НЕ админ, проверяем, что он участник чата
+    if (req.user.role !== 'admin') {
+      query += " AND (buyer_id=$2 OR seller_id=$2)";
+      params.push(req.user.id);
+    }
+    
+    const chat = (await pool.query(query, params)).rows[0];
     if (!chat) return res.status(403).json({ error: 'Нет доступа к этому чату' });
 
-    // Помечаем сообщения СОБЕСЕДНИКА как прочитанные
     await pool.query("UPDATE messages SET is_read = true WHERE chat_id=$1 AND sender_id != $2", [req.params.id, req.user.id]);
-
     const { rows } = await pool.query("SELECT * FROM messages WHERE chat_id=$1 ORDER BY created_at ASC", [req.params.id]);
     res.json(rows);
-  } catch (e) { 
-    console.error('Ошибка сообщений:', e);
-    res.status(500).json({ error: 'Ошибка сообщений' }); 
-  }
+  } catch (e) { res.status(500).json({ error: 'Ошибка сообщений' }); }
 });
 
 // 3. ОТПРАВИТЬ СООБЩЕНИЕ
@@ -58,21 +62,31 @@ router.post('/:id', auth, async (req, res) => {
   if (!text && !media) return res.status(400).json({ error: 'Пустое сообщение' });
 
   try {
-    const chat = (await pool.query("SELECT * FROM chats WHERE id=$1 AND (buyer_id=$2 OR seller_id=$2)", [req.params.id, req.user.id])).rows[0];
+    let query = "SELECT * FROM chats WHERE id=$1";
+    let params = [req.params.id];
+    
+    // Если это НЕ админ, проверяем, что он участник чата
+    if (req.user.role !== 'admin') {
+      query += " AND (buyer_id=$2 OR seller_id=$2)";
+      params.push(req.user.id);
+    }
+    
+    const chat = (await pool.query(query, params)).rows[0];
     if (!chat) return res.status(403).json({ error: 'Нет доступа' });
 
-    // Уникальный ID для сообщения
     const id = 'm' + Date.now() + Math.floor(Math.random() * 1000); 
     
+    // Если пишет Админ (Поддержка), мы можем добавить пометку
+    let finalText = text || '';
+    // Если хочешь, чтобы сообщения от админа выглядели иначе, можно добавить сюда префикс:
+    // if (req.user.role === 'admin' && text) finalText = '🛡️ Поддержка: ' + text;
+
     await pool.query(
       `INSERT INTO messages (id, chat_id, sender_id, text, media, is_read, created_at) VALUES ($1, $2, $3, $4, $5, false, $6)`,
-      [id, req.params.id, req.user.id, text || '', media || null, Date.now()]
+      [id, req.params.id, req.user.id, finalText, media || null, Date.now()]
     );
     res.json({ ok: true, id });
-  } catch (e) { 
-    console.error('Ошибка отправки:', e.message);
-    res.status(500).json({ error: 'Ошибка отправки' }); 
-  }
+  } catch (e) { res.status(500).json({ error: 'Ошибка отправки' }); }
 });
 
 // 4. СОЗДАТЬ ЧАТ С ПОДДЕРЖКОЙ
