@@ -1615,7 +1615,7 @@ function sellScreen(){
         <div class="left"><div class="emj" style="background:#2b3a4a;color:#fff;font-size:11px">COC</div><div class="tx"><b>Clash of Clans</b><span>Аккаунты</span></div></div>
         <div class="radio-ic ${sellForm.game==='coc'?'on':''}"></div>
       </div>
-            <div class="option-item ${sellForm.game==='freefire'?'active':''}" onclick="setSellField('game','freefire')">
+      <div class="option-item ${sellForm.game==='freefire'?'active':''}" onclick="setSellField('game','freefire')">
         <div class="left"><div class="emj" style="background:#FF6B00;color:#fff;font-size:11px">FF</div><div class="tx"><b>Free Fire</b><span>Алмазы, аккаунты, буст</span></div></div>
         <div class="radio-ic ${sellForm.game==='freefire'?'on':''}"></div>
       </div>
@@ -1625,7 +1625,7 @@ function sellScreen(){
       </div>`;
   }
 
-    if(currentStepName === 'category') {
+  if(currentStepName === 'category') {
     const cats = sellForm.game === 'freefire'
       ? [
           {id:'diamonds', name:'Алмазы', short:'АЛ'},
@@ -1650,8 +1650,6 @@ function sellScreen(){
         </div>
       `).join('');
   }
-
-  if(currentStepName === 'photo') {
 
   if(currentStepName === 'photo') {
     content = `
@@ -1738,8 +1736,6 @@ function sellScreen(){
     `;
   }
 
-  
-
   if(currentStepName === 'price') {
     content = `
       <div style="background:var(--surface-2); border-radius:16px; padding:16px; display:flex; align-items:center; margin-bottom:16px; border:1px solid var(--border)">
@@ -1758,7 +1754,7 @@ function sellScreen(){
   if(currentStepName === 'publish') {
     content = `
       <div style="background:var(--surface-2); border-radius:16px; padding:16px; margin-bottom:16px;">
-        <div style="font-size:12px; color:var(--text-2); text-transform:uppercase; font-weight:700; margin-bottom:8px;">${sellForm.game === 'coc' ? 'coc' : 'other'} · ${sellForm.category}</div>
+        <div style="font-size:12px; color:var(--text-2); text-transform:uppercase; font-weight:700; margin-bottom:8px;">${sellForm.game} · ${sellForm.category}</div>
         <div style="font-size:18px; font-weight:800; margin-bottom:8px;">${esc(sellForm.title)}</div>
         <div style="font-size:24px; font-weight:800; color:var(--yellow);">${fmt(Number(sellForm.price))}</div>
       </div>
@@ -1802,6 +1798,7 @@ function sellScreen(){
     </button>
   </div>`;
 }
+
 
 function setSellField(field, val) { sellForm[field] = val; render(); }
 function sellNext() {
