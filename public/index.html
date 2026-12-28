@@ -554,16 +554,17 @@ function authScreen(){
   let form=authTab==='login'
     ?'<div class="auth-form"><div class="field"><label>Логин</label><input id="a-log" placeholder="Логин"></div><div class="field"><label>Пароль</label><input id="a-pwd" type="password" placeholder="••••••"></div><div class="field" id="pwd2" style="display:none"><label>Пароль 2 (Админ)</label><input id="a-pwd2" type="password" placeholder="••••••"></div><div class="err" id="a-err"></div><button class="btn btn-primary btn-full" onclick="doLogin(event)">Войти</button></div>'
     :'<div class="auth-form"><div class="field"><label>Логин</label><input id="a-log" placeholder="my_login"></div><div class="field"><label>Имя</label><input id="a-name" placeholder="Ваше имя"></div><div class="field"><label>Пароль</label><input id="a-pwd" type="password" placeholder="••••••"></div><div class="field"><label>Повтор</label><input id="a-pwd2" type="password" placeholder="••••••"></div><div class="err" id="a-err"></div><button class="btn btn-primary btn-full" onclick="doRegister(event)">Создать</button></div>';
-    const accs = getAccounts();
-    const saved = accs.length
-      ? '<div style="margin-top:18px"><div style="font-size:11px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;text-align:center">Сохранённые аккаунты</div>' +
-    accs.map(a => '<div class="option-item" style="border-radius:12px;background:var(--surface);margin-bottom:6px;border:1px solid var(--border)" onclick="switchAccount(\'' + a.user.id + '\')">' +
-      '<div class="left"><div class="emj" style="border-radius:50%;background:var(--yellow);color:#111">' + esc((a.user.name || 'U')[0]) + '</div>' +
-      '<div class="tx"><b>' + esc(a.user.name) + '</b><span>@' + esc(a.user.login) + '</span></div></div>' +
-      '<div class="chev">' + I.chev + '</div></div>').join('') + '</div>'
-  : '';
+  const accs = getAccounts();
+  const saved = accs.length
+    ? '<div style="margin-top:18px"><div style="font-size:11px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;text-align:center">Сохранённые аккаунты</div>' +
+      accs.map(a => '<div class="option-item" style="border-radius:12px;background:var(--surface);margin-bottom:6px;border:1px solid var(--border)" onclick="switchAccount(\'' + a.user.id + '\')">' +
+        '<div class="left"><div class="emj" style="border-radius:50%;background:var(--yellow);color:#111">' + esc((a.user.name || 'U')[0]) + '</div>' +
+        '<div class="tx"><b>' + esc(a.user.name) + '</b><span>@' + esc(a.user.login) + '</span></div></div>' +
+        '<div class="chev">' + I.chev + '</div></div>').join('') + '</div>'
+    : '';
+  return '<div class="auth-wrap"><div class="auth-logo"><div class="shield">'+I.shieldBig+'</div><h1>Flayer</h1></div>'+tabs+form+saved+'</div>';
 }
-return '<div class="auth-wrap"><div class="auth-logo"><div class="shield">'+I.shieldBig+'</div><h1>Flayer</h1></div>'+tabs+form+saved+'</div>';
+
 async function doLogin(e){
   const b=e.target;const l=document.getElementById('a-log').value.trim();const p=document.getElementById('a-pwd').value;const p2=(document.getElementById('a-pwd2')||{}).value||'';const err=document.getElementById('a-err');
   if(!l||!p)return;
@@ -585,6 +586,16 @@ function logout(){
   currentUser=null;
   location.hash='#/';
   render();
+}
+function logoutAll(){
+  if(confirm('Выйти со всех аккаунтов на этом устройстве?')){
+    localStorage.removeItem('flayer_accounts');
+    localStorage.removeItem('flayer_token');
+    currentUser = null;
+    location.hash = '#/';
+    render();
+    toast('Вы вышли со всех аккаунтов', 'info');
+  }
 }
 function homeScreen(){
   // Очищаем старый интервал, если он был
