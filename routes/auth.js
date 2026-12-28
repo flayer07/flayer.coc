@@ -6,30 +6,38 @@ const router = express.Router();
 const SECRET = process.env.JWT_SECRET || 'flayer_super_secret';
 const { auth } = require('../middleware/auth');
 
-// 1. РЕГИСТРАЦИЯ
 router.post('/register', async (req, res) => {
   const { login, name, password } = req.body;
   if (!login || !password) return res.status(400).json({ error: 'Логин и пароль обязательны' });
+  if (String(password).length < 4) return res.status(400).json({ error: 'Пароль слишком короткий (минимум 4 символа)' });
+  if (String(login).length < 3) return res.status(400).json({ error: 'Логин слишком короткий' });
+
   try {
     const hash = await bcrypt.hash(password, 10);
-    const id = 'u' + Date.now();
+    const id = 'u' + Date.now() + Math.floor(Math.random() * 1000);
+    const finalName = name || ('Игрок_' + Math.floor(Math.random() * 10000));
+
     await pool.query(
-      `INSERT INTO users (id, login, name, password_hash, created_at, role, last_login_change) VALUES ($1,$2,$3,$4,$5,'user',$6)`, 
-      [id, login, name || ('Игрок_'+Math.floor(Math.random()*10000)), hash, Date.now(), Date.now()]
+      `INSERT INTO users (id, login, name, password_hash, created_at, role, last_login_change, token_version)
+       VALUES ($1,$2,$3,$4,$5,'user',$6, 1)`,
+      [id, login, finalName, hash, Date.now(), Date.now()]
     );
-    // Добавлен tv: 1
+
     const token = jwt.sign({ id, role: 'user', tv: 1 }, SECRET, { expiresIn: '7d' });
-    res.json({ token, user: { id, login, name: name || ('Игрок_'+Math.floor(Math.random()*10000)), balance: 0, role: 'user', avatar: null } });
+    res.json({
+      token,
+      user: { id, login, name: finalName, balance: 0, role: 'user', avatar: null }
+    });
   } catch (e) {
+    console.error('[REGISTER ERROR]', e);
     if (e.code === '23505') return res.status(400).json({ error: 'Этот логин уже занят' });
     res.status(500).json({ error: 'Ошибка базы: ' + e.message });
   }
 });
-
-// 2. ВХОД
 router.post('/login', async (req, res) => {
   const { login, password, pwd2 } = req.body;
   if (!login || !password) return res.status(400).json({ error: 'Введите логин и пароль' });
+
   try {
     const { rows } = await pool.query('SELECT * FROM users WHERE login=$1', [login]);
     const user = rows[0];
@@ -38,20 +46,46 @@ router.post('/login', async (req, res) => {
     if (user.role === 'admin') {
       const { rows: s1 } = await pool.query("SELECT value FROM settings WHERE key='admin_pwd1'");
       const { rows: s2 } = await pool.query("SELECT value FROM settings WHERE key='admin_pwd2'");
-      if (password !== s1[0]?.value || pwd2 !== s2[0]?.value) return res.status(400).json({ error: 'Неверные пароли администратора' });
+      if (!s1[0]?.value || !s2[0]?.value) {
+        return res.status(500).json({ error: 'Пароли администратора не настроены в settings' });
+      }
+      if (password !== s1[0].value || pwd2 !== s2[0].value) {
+        return res.status(400).json({ error: 'Неверные пароли администратора' });
+      }
     } else if (user.role === 'flyer') {
       const { rows: s } = await pool.query("SELECT value FROM settings WHERE key='flyer_pwd'");
-      if (password !== s[0]?.value) return res.status(400).json({ error: 'Неверный пароль Flyer' });
+      if (!s[0]?.value) return res.status(500).json({ error: 'Пароль Flyer не настроен в settings' });
+      if (password !== s[0].value) return res.status(400).json({ error: 'Неверный пароль Flyer' });
     } else {
-      if (!(await bcrypt.compare(password, user.password_hash))) return res.status(400).json({ error: 'Неверный логин или пароль' });
+      // ГЛАВНОЕ ИСПРАВЛЕНИЕ: проверяем, что хеш пароля вообще есть
+      if (!user.password_hash) {
+        console.error('[LOGIN] У пользователя нет password_hash:', user.id, user.login);
+        return res.status(400).json({ error: 'Неверный логин или пароль' });
+      }
+      const ok = await bcrypt.compare(password, user.password_hash);
+      if (!ok) return res.status(400).json({ error: 'Неверный логин или пароль' });
     }
 
     if (user.is_blocked) return res.status(403).json({ error: 'Аккаунт заблокирован' });
-    
-    // Добавлен tv
-    const token = jwt.sign({ id: user.id, role: user.role, tv: user.token_version }, SECRET, { expiresIn: '7d' });
-    res.json({ token, user: { id: user.id, login: user.login, name: user.name, balance: user.balance, role: user.role, avatar: user.avatar } });
-  } catch (e) { res.status(500).json({ error: 'Ошибка сервера при входе' }); }
+
+    const tv = user.token_version ?? 1;
+    const token = jwt.sign({ id: user.id, role: user.role, tv }, SECRET, { expiresIn: '7d' });
+
+    res.json({
+      token,
+      user: {
+        id: user.id,
+        login: user.login,
+        name: user.name,
+        balance: user.balance,
+        role: user.role,
+        avatar: user.avatar
+      }
+    });
+  } catch (e) {
+    console.error('[LOGIN ERROR]', e); // смотрите логи хостинга — тут будет реальная причина
+    res.status(500).json({ error: 'Ошибка сервера при входе' });
+  }
 });
 
 // 3. ПОЛУЧИТЬ СЕБЯ
