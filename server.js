@@ -25,6 +25,7 @@ app.use('/api/chats', require('./routes/chats'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/promocodes', require('./routes/promocodes'));
 app.use('/api/withdrawals', require('./routes/withdrawals'));
+app.use('/api/reviews', require('./routes/reviews'));
 app.use('/api/users', require('./routes/users'));
 // ВАЖНО: Добавляем роут загрузки файлов
 
@@ -37,8 +38,8 @@ app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.ht
 
 // Глобальный обработчик ошибок
 app.use((err, req, res, next) => {
-  console.error('Ошибка сервера:', err.message);
-  res.status(500).json({ error: 'Внутренняя ошибка сервера: ' + err.message });
+  console.error('Ошибка сервера:', err);
+  res.status(500).json({ error: 'Плохое соеденение с Интернетом, повторите еще раз' });
 });
 
 const PORT = process.env.PORT || 3000;
