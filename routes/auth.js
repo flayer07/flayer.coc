@@ -3,8 +3,9 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { pool } = require('../db');
 const router = express.Router();
-const SECRET = process.env.JWT_SECRET || 'flayer_super_secret';
 const { auth } = require('../middleware/auth');
+
+const SECRET = process.env.JWT_SECRET;
 
 // 1. РЕГИСТРАЦИЯ
 router.post('/register', async (req, res) => {
@@ -131,7 +132,7 @@ router.post('/update', auth, async (req, res) => {
       await pool.query("UPDATE users SET password_hash=$1 WHERE id=$2", [hash, req.user.id]);
     }
     await pool.query(
-      "UPDATE users SET name=COALESCE($1, name), phone=$2, avatar=COALESCE($3, avatar) WHERE id=$4",
+      "UPDATE users SET name=COALESCE(NULLIF($1,''), name), phone=$2, avatar=COALESCE($3, avatar) WHERE id=$4",
       [name, phone, avatar, req.user.id]
     );
     res.json({ ok: true });
