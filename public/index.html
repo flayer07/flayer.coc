@@ -381,6 +381,7 @@ checkDouble:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke=
 
 const API_URL='/api';
 let currentUser=null;
+let reviewsState = { items: [], total: 0, avg: 0, loaded: false };
 let globalProducts=[];
 let globalChats=[];
 let globalOrders=[];
@@ -393,7 +394,7 @@ let adminDashboard={users:0,disputes:0,topups:0,withdrawals:0};
 
 let STORE={ui:{theme:'dark',search:'',settingsOpen:{}},favorites:JSON.parse(localStorage.getItem('flayer_favs')||'[]')};
 const _runtime={safetyTab:'about',wdStep:1,wdAmount:0,wdBank:''};
-let reviewsState = { items: [], total: 0, avg: 0, loaded: false };
+
 
 function getToken(){return localStorage.getItem('flayer_token')}
 function getAccounts() { return JSON.parse(localStorage.getItem('flayer_accounts') || '[]'); }
@@ -1641,6 +1642,16 @@ function sellScreen(){
           {id:'gold', name:'Голд пасс', short:'ЗО'}, {id:'gems', name:'Гемы', short:'ГЕ'},
           {id:'services', name:'Услуги', short:'УС'}, {id:'other', name:'Другое', short:'ДР'}
         ];
+    content = `<h2 style="font-size:20px; font-weight:800; margin-bottom:20px;">Категория</h2>` + 
+      cats.map(c => `
+        <div class="option-item ${sellForm.category===c.id?'active':''}" onclick="setSellField('category','${c.id}')">
+          <div class="left"><div class="emj">${c.short}</div><div class="tx"><b>${c.name}</b></div></div>
+          <div class="radio-ic ${sellForm.category===c.id?'on':''}"></div>
+        </div>
+      `).join('');
+  }
+
+  if(currentStepName === 'photo') {
 
   if(currentStepName === 'photo') {
     content = `
@@ -1827,7 +1838,6 @@ async function submitProduct(){
     const res = await apiRequest('/products', 'POST', {
       title: sellForm.title, price: Number(sellForm.price), description: sellForm.desc, image: sellForm.image, game: sellForm.game, category: sellForm.category, game_data: gameData
     });
-        sellForm = { step: 1, game: '', category: '', image: null, title: '', desc: '', chars: {}, ff: { level:'', rank:'', binding:'Google Play' }, dataType: 'login', login: '', password: '', supercellId: '', price: '', agree: false };
     sellForm = { step: 1, game: '', category: '', image: null, title: '', desc: '', chars: {}, dataType: 'login', login: '', password: '', supercellId: '', price: '', agree: false };
     toast('Товар создан! ID: #' + res.code, 'success');
     await syncData();
