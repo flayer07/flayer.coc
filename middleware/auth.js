@@ -31,13 +31,16 @@ const auth = async (req, res, next) => {
     const user = rows[0];
     if (!user) return res.status(401).json({ error: 'Пользователь не найден' });
     if (user.is_blocked) return res.status(403).json({ error: 'Аккаунт заблокирован' });
-    if (decoded.tv !== user.token_version) {
+
+    const dbTv = Number(user.token_version ?? 1);
+    const tokTv = Number(decoded.tv ?? 1);
+    if (tokTv !== dbTv) {
       return res.status(401).json({ error: 'Сессия устарела, войдите заново', reason: 'revoked' });
     }
 
     req.user = {
       id: user.id,
-      role: user.role,        // ← роль из БД, не из токена
+      role: user.role,
       is_frozen: user.is_frozen,
     };
     next();
