@@ -94,7 +94,8 @@ router.post('/support', auth, async (req, res) => {
   try {
     // Ищем реального администратора в базе
     const admin = (await pool.query("SELECT id FROM users WHERE role='admin' LIMIT 1")).rows[0];
-    const adminId = admin ? admin.id : 'admin'; 
+if (!admin) return res.status(500).json({ error: 'Администратор не найден' });
+const adminId = admin.id; 
     
     // Ищем, есть ли уже открытый чат поддержки
     let chat = (await pool.query("SELECT * FROM chats WHERE buyer_id=$1 AND type='support'", [req.user.id])).rows[0];
