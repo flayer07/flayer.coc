@@ -26,9 +26,10 @@ router.get('/', auth, async (req, res) => {
 
 router.post('/topup', auth, async (req, res) => {
   const { amount } = req.body;
-  if (!amount || amount < 100) return res.status(400).json({ error: 'Мин 100' });
+  const num = Number(amount);
+  if (!Number.isFinite(num) || num < 100) return res.status(400).json({ error: 'Мин 100' });
   try {
-    await pool.query("INSERT INTO topups (id, user_id, amount, status, created_at) VALUES ($1,$2,$3,'pending',$4)", ['t' + Date.now(), req.user.id, amount, Date.now()]);
+    await pool.query("INSERT INTO topups (id, user_id, num, status, created_at) VALUES ($1,$2,$3,'pending',$4)", ['t' + Date.now(), req.user.id, amount, Date.now()]);
     res.json({ ok: true });
   } catch (e) { res.status(500).json({ error: 'Ошибка' }); }
 });
@@ -50,7 +51,7 @@ router.post('/buy', auth, async (req, res) => {
     // Аудит баланса
     await c.query(
       "INSERT INTO balance_log (user_id, amount, balance_after, type, ref_id, created_at) VALUES ($1, $2, $3, 'purchase', $4, $5)",
-      [req.user.id, -p.price, user.balance - p.price, 'o'+Date.now(), Date.now()]
+      [req.user.id, -Number(p.price), Number(user.balance) - Number(p.price), 'o'+Date.now(), Date.now()]
     );
 
     const orderId = 'o' + Date.now();
