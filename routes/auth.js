@@ -6,11 +6,12 @@ const router = express.Router();
 const SECRET = process.env.JWT_SECRET || 'flayer_super_secret';
 const { auth } = require('../middleware/auth');
 
+// 1. РЕГИСТРАЦИЯ
 router.post('/register', async (req, res) => {
   const { login, name, password } = req.body;
   if (!login || !password) return res.status(400).json({ error: 'Логин и пароль обязательны' });
-  if (String(password).length < 4) return res.status(400).json({ error: 'Пароль слишком короткий (минимум 4 символа)' });
-  if (String(login).length < 3) return res.status(400).json({ error: 'Логин слишком короткий' });
+  if (String(password).length < 4) return res.status(400).json({ error: 'Пароль минимум 4 символа' });
+  if (String(login).length < 3) return res.status(400).json({ error: 'Логин минимум 3 символа' });
 
   try {
     const hash = await bcrypt.hash(password, 10);
@@ -34,6 +35,8 @@ router.post('/register', async (req, res) => {
     res.status(500).json({ error: 'Ошибка базы: ' + e.message });
   }
 });
+
+// 2. ВХОД
 router.post('/login', async (req, res) => {
   const { login, password, pwd2 } = req.body;
   if (!login || !password) return res.status(400).json({ error: 'Введите логин и пароль' });
@@ -57,9 +60,8 @@ router.post('/login', async (req, res) => {
       if (!s[0]?.value) return res.status(500).json({ error: 'Пароль Flyer не настроен в settings' });
       if (password !== s[0].value) return res.status(400).json({ error: 'Неверный пароль Flyer' });
     } else {
-      // ГЛАВНОЕ ИСПРАВЛЕНИЕ: проверяем, что хеш пароля вообще есть
       if (!user.password_hash) {
-        console.error('[LOGIN] У пользователя нет password_hash:', user.id, user.login);
+        console.error('[LOGIN] пустой password_hash у', user.id, user.login);
         return res.status(400).json({ error: 'Неверный логин или пароль' });
       }
       const ok = await bcrypt.compare(password, user.password_hash);
@@ -83,15 +85,18 @@ router.post('/login', async (req, res) => {
       }
     });
   } catch (e) {
-    console.error('[LOGIN ERROR]', e); // смотрите логи хостинга — тут будет реальная причина
-    res.status(500).json({ error: 'Плохое соединение с интернетом' });
+    console.error('[LOGIN ERROR]', e);
+    res.status(500).json({ error: 'Ошибка сервера при входе' });
   }
 });
 
 // 3. ПОЛУЧИТЬ СЕБЯ
 router.get('/me', auth, async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT id, login, name, balance, role, avatar, kyc_status, is_blocked, created_at, last_login_change, deals FROM users WHERE id=$1', [req.user.id]);
+    const { rows } = await pool.query(
+      'SELECT id, login, name, balance, role, avatar, kyc_status, is_blocked, created_at, last_login_change, deals, token_version FROM users WHERE id=$1',
+      [req.user.id]
+    );
     if (!rows[0]) return res.status(404).json({ error: 'Не найден' });
     if (rows[0].is_blocked) return res.status(403).json({ error: 'Заблокирован' });
     res.json({ user: rows[0] });
@@ -104,17 +109,17 @@ router.get('/find/:login', async (req, res) => {
     const { rows } = await pool.query("SELECT id, login, name, avatar FROM users WHERE login=$1", [req.params.login]);
     if (!rows[0]) return res.status(404).json({ error: 'Не найден' });
     res.json(rows[0]);
-  } catch (e) { res.status(500).json({ error: 'Попробуйте еще раз' }); }
+  } catch (e) { res.status(500).json({ error: 'Ошибка' }); }
 });
 
-// 5. ПРОФИЛЬ ПРОДАВЦА (Публичный)
+// 5. ПРОФИЛЬ ПРОДАВЦА
 router.get('/profile/:id', async (req, res) => {
   try {
     const user = (await pool.query("SELECT id, login, name, avatar, created_at, deals FROM users WHERE id=$1", [req.params.id])).rows[0];
     if (!user) return res.status(404).json({ error: 'Не найден' });
     const stats = { rating: 5.0, dealsCount: user.deals || 0, successRate: 100 };
     res.json({ user, stats });
-  } catch (e) { res.status(500).json({ error: 'Попробуйте еще раз' }); }
+  } catch (e) { res.status(500).json({ error: 'Ошибка' }); }
 });
 
 // 6. ОБНОВЛЕНИЕ ПРОФИЛЯ
@@ -125,22 +130,27 @@ router.post('/update', auth, async (req, res) => {
       const hash = await bcrypt.hash(newPassword, 10);
       await pool.query("UPDATE users SET password_hash=$1 WHERE id=$2", [hash, req.user.id]);
     }
-    await pool.query("UPDATE users SET name=$1, phone=$2, avatar=COALESCE($3, avatar) WHERE id=$4", [name, phone, avatar, req.user.id]);
+    await pool.query(
+      "UPDATE users SET name=COALESCE($1, name), phone=$2, avatar=COALESCE($3, avatar) WHERE id=$4",
+      [name, phone, avatar, req.user.id]
+    );
     res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: 'Попробуйте еще раз' }); }
+  } catch (e) { res.status(500).json({ error: 'Ошибка' }); }
 });
 
-// 7. СМЕНА ЛОГИНА (Раз в 4 дня)
+// 7. СМЕНА ЛОГИНА
 router.post('/change-login', auth, async (req, res) => {
   const { newLogin } = req.body;
   try {
     const u = (await pool.query("SELECT last_login_change FROM users WHERE id=$1", [req.user.id])).rows[0];
-    if (Date.now() - Number(u.last_login_change) < 4 * 86400000) return res.status(400).json({ error: 'Смена логина доступна раз в 4 дня' });
+    if (Date.now() - Number(u.last_login_change) < 4 * 86400000) {
+      return res.status(400).json({ error: 'Смена логина доступна раз в 4 дня' });
+    }
     await pool.query("UPDATE users SET login=$1, last_login_change=$2 WHERE id=$3", [newLogin, Date.now(), req.user.id]);
     res.json({ ok: true });
-  } catch (e) { 
+  } catch (e) {
     if (e.code === '23505') return res.status(400).json({ error: 'Логин занят' });
-    res.status(500).json({ error: 'Попробуйте еще раз' }); 
+    res.status(500).json({ error: 'Ошибка' });
   }
 });
 
