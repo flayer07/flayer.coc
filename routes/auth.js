@@ -84,7 +84,7 @@ router.post('/login', async (req, res) => {
     });
   } catch (e) {
     console.error('[LOGIN ERROR]', e); // смотрите логи хостинга — тут будет реальная причина
-    res.status(500).json({ error: 'Ошибка сервера при входе' });
+    res.status(500).json({ error: 'Плохое соединение с интернетом' });
   }
 });
 
@@ -104,7 +104,7 @@ router.get('/find/:login', async (req, res) => {
     const { rows } = await pool.query("SELECT id, login, name, avatar FROM users WHERE login=$1", [req.params.login]);
     if (!rows[0]) return res.status(404).json({ error: 'Не найден' });
     res.json(rows[0]);
-  } catch (e) { res.status(500).json({ error: 'Ошибка' }); }
+  } catch (e) { res.status(500).json({ error: 'Попробуйте еще раз' }); }
 });
 
 // 5. ПРОФИЛЬ ПРОДАВЦА (Публичный)
@@ -114,7 +114,7 @@ router.get('/profile/:id', async (req, res) => {
     if (!user) return res.status(404).json({ error: 'Не найден' });
     const stats = { rating: 5.0, dealsCount: user.deals || 0, successRate: 100 };
     res.json({ user, stats });
-  } catch (e) { res.status(500).json({ error: 'Ошибка' }); }
+  } catch (e) { res.status(500).json({ error: 'Попробуйте еще раз' }); }
 });
 
 // 6. ОБНОВЛЕНИЕ ПРОФИЛЯ
@@ -127,7 +127,7 @@ router.post('/update', auth, async (req, res) => {
     }
     await pool.query("UPDATE users SET name=$1, phone=$2, avatar=COALESCE($3, avatar) WHERE id=$4", [name, phone, avatar, req.user.id]);
     res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: 'Ошибка' }); }
+  } catch (e) { res.status(500).json({ error: 'Попробуйте еще раз' }); }
 });
 
 // 7. СМЕНА ЛОГИНА (Раз в 4 дня)
@@ -140,7 +140,7 @@ router.post('/change-login', auth, async (req, res) => {
     res.json({ ok: true });
   } catch (e) { 
     if (e.code === '23505') return res.status(400).json({ error: 'Логин занят' });
-    res.status(500).json({ error: 'Ошибка' }); 
+    res.status(500).json({ error: 'Попробуйте еще раз' }); 
   }
 });
 
