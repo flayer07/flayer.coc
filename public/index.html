@@ -397,19 +397,25 @@ const _runtime={safetyTab:'about',wdStep:1,wdAmount:0,wdBank:''};
 function getToken(){return localStorage.getItem('flayer_token')}
 function getAccounts() { return JSON.parse(localStorage.getItem('flayer_accounts') || '[]'); }
 function saveAccount(user, token) {
+    if (!user || !token) return;
     let accs = getAccounts();
-    if (!accs.find(a => a.user.id === user.id)) {
-        accs.push({ user, token });
-        localStorage.setItem('flayer_accounts', JSON.stringify(accs));
-    }
+    const i = accs.findIndex(a => a.user.id === user.id);
+    const entry = { user, token };
+    if (i >= 0) accs[i] = entry; else accs.push(entry);
+    localStorage.setItem('flayer_accounts', JSON.stringify(accs));
 }
-function switchAccount(userId) {
-    let acc = getAccounts().find(a => a.user.id === userId);
-    if (acc) {
-        localStorage.setItem('flayer_token', acc.token);
-        currentUser = acc.user;
-        syncData().then(() => { closeModal(); render(); toast('Аккаунт переключен', 'success'); });
-    }
+async function switchAccount(userId) {
+    const acc = getAccounts().find(a => a.user.id === userId);
+    if (!acc) return;
+    localStorage.setItem('flayer_token', acc.token);
+    currentUser = acc.user;
+    adminUsers = []; adminProducts = []; adminWd = []; adminTopups = []; adminDisputesList = [];
+    adminDashboard = { users: 0, disputes: 0, topups: 0, withdrawals: 0 };
+    await syncData();
+    closeModal();
+    location.hash = currentUser.role === 'admin' ? '#/admin' : '#/home';
+    render();
+    toast('Аккаунт переключен', 'success');
 }
 function openAddAccount() {
     if(currentUser && !getAccounts().find(a=>a.user.id===currentUser.id)) saveAccount(currentUser, getToken());
@@ -545,8 +551,16 @@ function authScreen(){
   let form=authTab==='login'
     ?'<div class="auth-form"><div class="field"><label>Логин</label><input id="a-log" placeholder="Логин"></div><div class="field"><label>Пароль</label><input id="a-pwd" type="password" placeholder="••••••"></div><div class="field" id="pwd2" style="display:none"><label>Пароль 2 (Админ)</label><input id="a-pwd2" type="password" placeholder="••••••"></div><div class="err" id="a-err"></div><button class="btn btn-primary btn-full" onclick="doLogin(event)">Войти</button></div>'
     :'<div class="auth-form"><div class="field"><label>Логин</label><input id="a-log" placeholder="my_login"></div><div class="field"><label>Имя</label><input id="a-name" placeholder="Ваше имя"></div><div class="field"><label>Пароль</label><input id="a-pwd" type="password" placeholder="••••••"></div><div class="field"><label>Повтор</label><input id="a-pwd2" type="password" placeholder="••••••"></div><div class="err" id="a-err"></div><button class="btn btn-primary btn-full" onclick="doRegister(event)">Создать</button></div>';
-  return '<div class="auth-wrap"><div class="auth-logo"><div class="shield">'+I.shieldBig+'</div><h1>Flayer</h1></div>'+tabs+form+'</div>';
+    const accs = getAccounts();
+    const saved = accs.length
+      ? '<div style="margin-top:18px"><div style="font-size:11px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;text-align:center">Сохранённые аккаунты</div>' +
+    accs.map(a => '<div class="option-item" style="border-radius:12px;background:var(--surface);margin-bottom:6px;border:1px solid var(--border)" onclick="switchAccount(\'' + a.user.id + '\')">' +
+      '<div class="left"><div class="emj" style="border-radius:50%;background:var(--yellow);color:#111">' + esc((a.user.name || 'U')[0]) + '</div>' +
+      '<div class="tx"><b>' + esc(a.user.name) + '</b><span>@' + esc(a.user.login) + '</span></div></div>' +
+      '<div class="chev">' + I.chev + '</div></div>').join('') + '</div>'
+  : '';
 }
+return '<div class="auth-wrap"><div class="auth-logo"><div class="shield">'+I.shieldBig+'</div><h1>Flayer</h1></div>'+tabs+form+saved+'</div>';
 async function doLogin(e){
   const b=e.target;const l=document.getElementById('a-log').value.trim();const p=document.getElementById('a-pwd').value;const p2=(document.getElementById('a-pwd2')||{}).value||'';const err=document.getElementById('a-err');
   if(!l||!p)return;
@@ -562,16 +576,12 @@ async function doRegister(e){
   try{const r=await apiRequest('/auth/register','POST',{login:l,name:n,password:p});localStorage.setItem('flayer_token',r.token);currentUser=r.user;saveAccount(currentUser, r.token);await syncData();location.hash='#/home';render()}
   catch(ex){err.innerText=ex.message;b.innerText='Создать';b.disabled=false}
 }
-function logout(){localStorage.removeItem('flayer_token');currentUser=null;location.hash='#/';render()}
-function logoutAll(){
-  if(confirm('Выйти со всех аккаунтов на этом устройстве?')){
-    localStorage.removeItem('flayer_accounts');
-    localStorage.removeItem('flayer_token');
-    currentUser = null;
-    location.hash = '#/';
-    render();
-    toast('Вы вышли со всех аккаунтов', 'info');
-  }
+function logout(){
+  if(currentUser && getToken()) saveAccount(currentUser, getToken());
+  localStorage.removeItem('flayer_token');
+  currentUser=null;
+  location.hash='#/';
+  render();
 }
 function homeScreen(){
   // Очищаем старый интервал, если он был
@@ -1257,7 +1267,7 @@ async function adminUserScreen(id){
       <div class="admin-action danger" style="grid-column: span 2" onclick="adminDeleteUser('${u.id}')">🗑 Удалить пользователя</div>
     </div>
     <div class="section-title">Заказы</div><div style="margin-bottom:20px">${ordersHtml}</div>
-    <div class="section-title">Товары</div><div>${prods}</div>`;
+    <div class="section-title">Товары</div><div>${prodsHtml}</div>`;
   } catch(e) { return '<div class="empty"><h3>Ошибка загрузки</h3><p>'+e.message+'</p></div>'; }
 }
 function adminProductsScreen(){
@@ -1313,7 +1323,21 @@ async function adminEditStats(id){const d=prompt('Кол-во сделок:');co
 async function adminFreeze(id){try{await apiRequest('/admin/users/'+id+'/freeze','POST');toast('Готово');await syncData();render()}catch(e){toast(e.message,'error')}}
 async function adminBan(id){try{await apiRequest('/admin/users/'+id+'/ban','POST');toast('Готово');await syncData();render()}catch(e){toast(e.message,'error')}}
 async function adminPwd(id){const p=prompt('Новый пароль:');if(!p)return;try{await apiRequest('/admin/users/'+id+'/pwd','POST',{pwd:p});toast('Пароль изменен');render()}catch(e){toast(e.message,'error')}}
-async function adminImpersonate(id){if(!confirm('Войти под юзером?'))return;try{const r=await apiRequest('/admin/users/'+id+'/impersonate','POST');localStorage.setItem('flayer_token',r.token);currentUser=r.user;await syncData();toast('Вы вошли как '+r.user.name);location.hash='#/home';render()}catch(e){toast(e.message,'error')}}
+async function adminImpersonate(id){
+  if(!confirm('Войти под юзером?'))return;
+  try{
+    const oldToken = getToken();
+    if (currentUser && oldToken) saveAccount(currentUser, oldToken);
+    const r = await apiRequest('/admin/users/'+id+'/impersonate','POST');
+    localStorage.setItem('flayer_token', r.token);
+    currentUser = r.user;
+    saveAccount(r.user, r.token);
+    await syncData();
+    toast('Вы вошли как '+r.user.name);
+    location.hash='#/home';
+    render();
+  }catch(e){ toast(e.message,'error'); }
+} 
 async function adminResolve(id, decision){if(!confirm('Решение: '+decision+'?'))return;try{await apiRequest('/admin/disputes/'+id+'/resolve','POST',{decision});toast('Спор решен');await syncData();go('admin/disputes')}catch(e){toast(e.message,'error')}}
 async function adminSaveCard(){const c=document.getElementById('adm-card').value;try{await apiRequest('/admin/settings/card','POST',{card:c});toast('Сохранено');await syncData();render()}catch(e){toast(e.message,'error')}}
 async function adminBroadcast(){const t=document.getElementById('adm-bc-title').value;const x=document.getElementById('adm-bc-text').value;if(!t||!x)return toast('Заполните поля','error');try{await apiRequest('/admin/broadcast','POST',{title:t,text:x});toast('Отправлено');render()}catch(e){toast(e.message,'error')}}
@@ -1564,12 +1588,18 @@ async function submitProduct(){
 window.addEventListener('hashchange', render);
 window.addEventListener('load', async () => {
   const token = getToken();
-  if(token){
-    try{
+  if (token) {
+    try {
       const r = await apiRequest('/auth/me');
       currentUser = r.user;
+      saveAccount(currentUser, token);
       await syncData();
-    }catch(e){ localStorage.removeItem('flayer_token'); }
+    } catch (e) {
+      const msg = String((e && e.message) || '');
+      if (msg.includes('Токен') || msg.includes('Сессия') || msg.includes('не найден') || msg.includes('заблокирован')) {
+        localStorage.removeItem('flayer_token');
+      }
+    }
   }
   render();
 });
