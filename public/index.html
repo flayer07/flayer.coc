@@ -393,6 +393,7 @@ let adminDashboard={users:0,disputes:0,topups:0,withdrawals:0};
 
 let STORE={ui:{theme:'dark',search:'',settingsOpen:{}},favorites:JSON.parse(localStorage.getItem('flayer_favs')||'[]')};
 const _runtime={safetyTab:'about',wdStep:1,wdAmount:0,wdBank:''};
+let reviewsState = { items: [], total: 0, avg: 0, loaded: false };
 
 function getToken(){return localStorage.getItem('flayer_token')}
 function getAccounts() { return JSON.parse(localStorage.getItem('flayer_accounts') || '[]'); }
@@ -513,6 +514,7 @@ function renderTopbar(r){
   if(r.path==='seller')title='Профиль продавца';
   if(r.path==='order')title='Детали заказа';
   if(r.path==='editprofile')title='Редактировать профиль';
+  if(r.path==='reviews')title='Отзывы';
   
   if(r.path==='profile'){
     tb.innerHTML='<div class="tb-screen"><button class="ib" onclick="goBack()">'+I.back+'</button><div class="title">Профиль</div><button class="ib" onclick="go(\'settings\')">'+I.set+'</button></div>';
@@ -536,12 +538,13 @@ async function renderView(r){
 
 function renderNav(r){
   const nav=document.getElementById('nav');
+  const unread = globalChats.reduce((s,c)=>s+(Number(c.unread_count)||0),0);
   if(r.path==='chat'||r.path==='sell'||r.path==='admin'){nav.innerHTML='';return}
   nav.innerHTML=
   '<button class="tab '+(r.path==='home'?'active':'')+'" onclick="go(\'home\')"><div class="tab-ic">'+I.home+'</div><span>Главная</span></button>'+
   '<button class="tab" onclick="openSafetyModal()"><div class="tab-ic">'+I.lock+'</div><span>Безопасность</span></button>'+
   '<button class="tab middle '+(r.path==='sell'?'active':'')+'" onclick="go(\'sell\')"><div class="tab-ic">'+I.plus+'</div><span style="margin-top:4px">Продать</span></button>'+
-  '<button class="tab '+(r.path==='chats'?'active':'')+'" onclick="go(\'chats\')"><div class="tab-ic">'+I.chat+'</div>'+(globalChats.length?'<span class="badge">'+globalChats.length+'</span>':'')+'<span>Чаты</span></button>'+
+  '<button class="tab '+(r.path==='chats'?'active':'')+'" onclick="go(\'chats\')"><div class="tab-ic">'+I.chat+'</div>'+(unread?'<span class="badge">'+unread+'</span>':'')+'<span>Чаты</span></button>'+
   '<button class="tab '+(r.path==='profile'?'active':'')+'" onclick="go(\'profile\')"><div class="tab-ic">'+I.user+'</div><span>Профиль</span></button>';
 }
 
@@ -597,7 +600,7 @@ function homeScreen(){
   }
   
   let h = '<div class="live-stats"><span><span class="blinking-dot"></span> <b id="online-count">847</b> онлайн</span><span><b>34700+</b> юзеров</span></div>';
-  h += '<div style="background:linear-gradient(135deg, rgba(245,158,11,0.15), rgba(34,197,94,0.15)); border:1px solid var(--yellow); border-radius:14px; padding:14px; text-align:center; margin-bottom:16px; font-weight:700; color:var(--text);">🎉 До 1 января комиссия <span style="color:var(--yellow);font-size:16px;">0%</span> для всех!</div>';
+  h += '<div style="background:linear-gradient(135deg, rgba(245,158,11,0.15), rgba(34,197,94,0.15)); border:1px solid var(--yellow); border-radius:14px; padding:14px; text-align:center; margin-bottom:16px; font-weight:700; color:var(--text);">🎉 До 10 января комиссия <span style="color:var(--yellow);font-size:16px;">0%</span> для всех!</div>';
   
   
   if(myProds.length) h += '<div class="section-title">'+I.tag+'<span>Мои товары</span></div><div class="grid">'+myProds.map(productCard).join('')+'</div>';
@@ -1018,32 +1021,47 @@ async function sendChatImgNew(id){
   r.readAsDataURL(f);
 }
 
-function profileScreen(){
+  function profileScreen(){
   if(!currentUser)return '';
   if(currentUser.role==='admin')return '<div class="empty" style="padding-top:20px"><h2 style="color:var(--purple);font-size:24px;margin-bottom:20px">'+I.shieldBig+' Админ</h2><button class="btn btn-primary btn-full" onclick="go(\'admin\')" style="margin-bottom:10px">Войти в панель</button><button class="btn btn-ghost btn-full" onclick="logout()" style="color:var(--red)">Выйти</button></div>';
-  
+
   const myOrders=globalOrders.filter(o=>o.buyer_id===currentUser.id||o.seller_id===currentUser.id);
   const myProducts=globalProducts.filter(p=>p.seller_id===currentUser.id);
-  const days = currentUser.days_on_platform || Math.floor((Date.now()-Number(currentUser.created_at))/86400000);
-  
-  // Считаем замороженные средства (только для продавца)
+
   const frozenAmount = myOrders
     .filter(o => o.seller_id === currentUser.id && ['PAID', 'DELIVERED', 'DISPUTED'].includes(o.status))
     .reduce((sum, o) => sum + Number(o.price), 0);
 
-  // Блок с заморозкой (показываем только если есть замороженные деньги)
-  const frozenHtml = frozenAmount > 0 
-    ? `<div class="frozen" style="color:var(--blue); font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:5px; font-size:13px;">❄️ Заморожено: ${fmt(frozenAmount)}</div>` 
+  const frozenHtml = frozenAmount > 0
+    ? `<div class="frozen" style="color:var(--blue); font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:5px; font-size:13px;">❄️ Заморожено: ${fmt(frozenAmount)}</div>`
     : '<div class="frozen">Все операции доступны</div>';
-  
+
+  const tab = _runtime.profileTab || 'active';
+  const activeOrders = myOrders.filter(o => ['PAID','DELIVERED','DISPUTED'].includes(o.status));
+  const historyOrders = myOrders.filter(o => ['CONFIRMED','REFUNDED'].includes(o.status));
+  const orderRow = (o) => {
+    const map = { PAID:'Оплачен', DELIVERED:'Передан', DISPUTED:'Спор', CONFIRMED:'Завершён', REFUNDED:'Возврат' };
+    return `<div onclick="go('order/${o.id}')" style="background:var(--surface);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer">
+      <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13.5px">${esc(o.title||'Заказ')}</b><b style="color:var(--yellow)">${fmt(o.price)}</b></div>
+      <div style="font-size:12px;color:var(--text-2);margin-top:4px">${map[o.status]||o.status}</div>
+    </div>`;
+  };
+  let tabContent = '';
+  if (tab === 'active') tabContent = activeOrders.length ? activeOrders.map(orderRow).join('') : '<div class="empty-mini">Нет активных заказов</div>';
+  else if (tab === 'history') tabContent = historyOrders.length ? historyOrders.map(orderRow).join('') : '<div class="empty-mini">История пуста</div>';
+  else tabContent = myProducts.length ? '<div class="grid">' + myProducts.map(productCard).join('') + '</div>' : '<div class="empty-mini">Нет товаров</div>';
+
   return '<div class="profile-head"><div class="ava">'+(currentUser.avatar?'<img src="'+currentUser.avatar+'">':esc((currentUser.name||'U')[0]))+'</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><h2>'+esc(currentUser.name)+'</h2><button class="edit-btn" onclick="go(\'editprofile\')">'+I.edit+'</button></div><div class="sub">@'+esc(currentUser.login)+'</div><div style="display:inline-flex;align-items:center;gap:4px;background:var(--yellow);color:#111;font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;margin-top:6px">'+I.star+' '+ (currentUser.deals || 0) +'</div></div></div>'+
   '<div class="wallet-card"><div class="lbl">Баланс</div><div class="val">'+fmt(currentUser.balance)+'</div>'+frozenHtml+'<div class="actions"><button onclick="openTopup()">'+I.plus+' Пополнить</button><button onclick="openWithdraw()">'+I.wallet+' Вывести</button></div></div>'+
   '<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px"><div class="tg-card" onclick="openSafetyModal()"><div class="tg-ico" style="background:var(--yellow-soft);color:var(--yellow)">'+I.key+'</div><div class="tx"><b>Безопасность и гарантия</b><span>Как купить, продать</span></div><div class="chev">'+I.chev+'</div></div><div class="tg-card" onclick="window.open(\'https://t.me/flayer_tech\')"><div class="tg-ico">'+I.tg+'</div><div class="tx"><b>Поддержка</b><span>@flayer_tech</span></div><div class="chev">'+I.chev+'</div></div></div>'+
-  '<div class="stat-grid"><div class="stat-item"><b>'+myOrders.length+'</b><span>Заказов</span></div><div class="stat-item"><b>'+ (currentUser.deals || 0) +'</b><span>Завершено</span></div><div class="stat-item"><b>'+myProducts.length+'</b><span>Товаров</span></div><div class="stat-item"><b>0</b><span>Отзывы</span></div></div>'+
-  '<div class="tabs"><button class="tab-item on" onclick="toast(\'Скоро\')">Активные</button><button class="tab-item" onclick="toast(\'Скоро\')">История</button><button class="tab-item" onclick="toast(\'Скоро\')">Товары</button></div>'+
-  '<div style="text-align:center;padding:24px;background:var(--surface);border-radius:16px;color:var(--text-2);font-size:13px;margin-bottom:20px">Нет активных</div>'+
-  '<button class="btn btn-ghost btn-full" onclick="logout()" style="color:var(--red)">Выйти</button>';
+  '<div class="stat-grid"><div class="stat-item"><b>'+myOrders.length+'</b><span>Заказов</span></div><div class="stat-item"><b>'+ (currentUser.deals || 0) +'</b><span>Завершено</span></div><div class="stat-item"><b>'+myProducts.length+'</b><span>Товаров</span></div><div class="stat-item" onclick="go(\'reviews\')" style="cursor:pointer"><b>★</b><span>Отзывы</span></div></div>'+
+  '<div class="tabs"><button class="tab-item '+(tab==='active'?'on':'')+'" onclick="_runtime.profileTab=\'active\';render()">Активные</button><button class="tab-item '+(tab==='history'?'on':'')+'" onclick="_runtime.profileTab=\'history\';render()">История</button><button class="tab-item '+(tab==='products'?'on':'')+'" onclick="_runtime.profileTab=\'products\';render()">Товары</button></div>'+
+  tabContent+
+  '<button class="btn btn-ghost btn-full" onclick="logout()" style="color:var(--red);margin-top:20px">Выйти</button>';
 }
+
+
+  
 
 function editProfileScreen(){
   if(!currentUser)return '';
@@ -1102,7 +1120,10 @@ function settingsScreen(){
 
   acc('security','Безопасность',I.key,'<div style="display:flex;flex-direction:column;gap:8px"><button class="btn btn-ghost btn-full" onclick="openSafetyModal()" style="justify-content:space-between;padding:12px 16px">Безопасность и гарантия <span>'+I.chev+'</span></button></div>')+
   acc('payments','Платежи',I.wallet,'<div style="display:flex;flex-direction:column;gap:8px"><button class="btn btn-ghost btn-full" onclick="openPromoModal()" style="justify-content:space-between;padding:12px 16px">Промокод <span>'+I.chev+'</span></button><button class="btn btn-ghost btn-full" onclick="openWithdraw()" style="justify-content:space-between;padding:12px 16px">Вывод <span>'+I.chev+'</span></button><button class="btn btn-ghost btn-full" onclick="openTopup()" style="justify-content:space-between;padding:12px 16px">Пополнить <span>'+I.chev+'</span></button></div>')+
-  acc('help','Помощь и отзывы',I.star,'<button class="btn btn-ghost btn-full" onclick="openSupport()" style="justify-content:space-between;padding:12px 16px">Техподдержка <span>'+I.chev+'</span></button>')+
+  acc('help','Помощь и отзывы',I.star,
+  '<button class="btn btn-ghost btn-full" onclick="openSupport()" style="justify-content:space-between;padding:12px 16px">Техподдержка <span>'+I.chev+'</span></button>'+
+  '<button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="go(\'reviews\')" style="justify-content:space-between;padding:12px 16px">Отзывы <span>'+I.chev+'</span></button>'
+  )+
   acc('theme','Оформление',I.moon,'<div style="display:flex;gap:2px;background:var(--surface-3);border-radius:9px;padding:3px"><button style="padding:6px 12px;font-size:11.5px;font-weight:700;border-radius:6px;background:'+(STORE.ui.theme==='light'?'var(--surface)':'transparent')+';color:'+(STORE.ui.theme==='light'?'var(--text)':'var(--text-2)')+'" onclick="STORE.ui.theme=\'light\';localStorage.setItem(\'flayer_theme\',\'light\');applyTheme();render()">☀ Светлая</button><button style="padding:6px 12px;font-size:11.5px;font-weight:700;border-radius:6px;background:'+(STORE.ui.theme==='dark'?'var(--surface)':'transparent')+';color:'+(STORE.ui.theme==='dark'?'var(--text)':'var(--text-2)')+'" onclick="STORE.ui.theme=\'dark\';localStorage.setItem(\'flayer_theme\',\'dark\');applyTheme();render()">🌙 Темная</button></div>')+
   acc('account','Аккаунт',I.lock,'<div style="display:flex;flex-direction:column;gap:8px"><button class="btn btn-ghost btn-full" onclick="go(\'editprofile\')" style="justify-content:space-between;padding:12px 16px">Редактировать профиль <span>'+I.chev+'</span></button><button class="btn btn-ghost btn-full" onclick="logout()" style="color:var(--red);justify-content:space-between;padding:12px 16px">Выйти <span>'+I.chev+'</span></button></div>');
 }
@@ -1122,51 +1143,144 @@ async function submitTopup(){
   catch(e){toast(e.message,'error');btn.innerText='Создать заявку';btn.disabled=false}
 }
 
+const WITHDRAW_COUNTRIES = [
+  { id:'ru', flag:'🇷🇺', name:'Россия', banks:[
+    {id:'sber', name:'Сбербанк', color:'#0FAF4F', letter:'С'},
+    {id:'tbank', name:'Т-Банк', color:'#FFDD2D', letter:'Т', tc:'#333'},
+    {id:'alfa', name:'Альфа-Банк', color:'#EF3124', letter:'А'},
+    {id:'vtb', name:'ВТБ', color:'#0A2973', letter:'В'},
+    {id:'gazprom', name:'Газпромбанк', color:'#0B4DA2', letter:'Г'},
+    {id:'raiff', name:'Райффайзен', color:'#FFEE00', letter:'Р', tc:'#333'},
+    {id:'sovcom', name:'Совкомбанк', color:'#6B2F8C', letter:'С'}
+  ]},
+  { id:'tj', flag:'🇹🇯', name:'Таджикистан', banks:[
+    {id:'amonat', name:'Амонатбанк', color:'#0072CE', letter:'А'},
+    {id:'orien', name:'Ориёнбанк', color:'#00A651', letter:'О'},
+    {id:'eskhata', name:'Эсхата', color:'#E31E24', letter:'Э'},
+    {id:'agroinvest', name:'Агроинвестбанк', color:'#8CC63F', letter:'А'},
+    {id:'tojik', name:'Тоҷиксодиротбанк', color:'#1B5E20', letter:'Т'},
+    {id:'spitamen', name:'Спитамен Банк', color:'#F39200', letter:'С'},
+    {id:'imon', name:'Имон Интернешнл', color:'#00529B', letter:'И'}
+  ]},
+  { id:'kz', flag:'🇰🇿', name:'Казахстан', banks:[
+    {id:'kaspi', name:'Kaspi Bank', color:'#F14635', letter:'K'},
+    {id:'halyk', name:'Halyk Bank', color:'#008C5A', letter:'H'},
+    {id:'forte', name:'ForteBank', color:'#7B2A8C', letter:'F'},
+    {id:'jusan', name:'Jusan Bank', color:'#1D3E8B', letter:'J'},
+    {id:'bcc', name:'Bank CenterCredit', color:'#00833E', letter:'B'},
+    {id:'freedom', name:'Freedom Bank', color:'#00A8E8', letter:'F'},
+    {id:'bereke', name:'Bereke Bank', color:'#00A651', letter:'B'}
+  ]},
+  { id:'uz', flag:'🇺🇿', name:'Узбекистан', banks:[
+    {id:'kapital', name:'Kapitalbank', color:'#5E2A84', letter:'K'},
+    {id:'asaka', name:'Asaka Bank', color:'#0071BC', letter:'A'},
+    {id:'hamkor', name:'Hamkorbank', color:'#008C45', letter:'H'},
+    {id:'ipoteka', name:'Ipoteka Bank', color:'#005BAA', letter:'I'},
+    {id:'uzpsb', name:'Uzpromstroybank', color:'#EE7C0E', letter:'U'},
+    {id:'agrobank', name:'Agrobank', color:'#3AAA35', letter:'A'},
+    {id:'xalq', name:'Xalq Banki', color:'#005EB8', letter:'X'}
+  ]},
+  { id:'kg', flag:'🇰🇬', name:'Кыргызстан', banks:[
+    {id:'optima', name:'Optima Bank', color:'#00833E', letter:'O'},
+    {id:'demir', name:'Demir Bank', color:'#1E3F94', letter:'D'},
+    {id:'bakai', name:'Bakai Bank', color:'#00A0DF', letter:'B'},
+    {id:'kicb', name:'KICB', color:'#0054A6', letter:'K'},
+    {id:'mbank', name:'MBank', color:'#00A651', letter:'M'},
+    {id:'doscr', name:'Dos-Credobank', color:'#F39200', letter:'D'},
+    {id:'rsk', name:'RSK Bank', color:'#8DC63F', letter:'R'}
+  ]}
+];
+
 function openWithdraw(){
-  if(currentUser.balance<500)return toast('Мин. 500 ₽','error');
-  _runtime.wdStep=1;_runtime.wdAmount=0;_runtime.wdBank='';
+  if(currentUser.balance < 500) return toast('Мин. 500 ₽','error');
+  _runtime.wd = { step:1, country:null, bank:null, amount:0, dest:'' };
   renderWithdrawModal();
 }
 function renderWithdrawModal(){
-  let content='';
-  if(_runtime.wdStep===1){
-    content='<h3>'+I.wallet+' Вывод</h3><p style="font-size:14px;margin-bottom:16px">Доступно: <b>'+fmt(currentUser.balance)+'</b> · Мин 500</p><input type="number" id="wd-amt" placeholder="Сумма" style="margin-bottom:12px;padding:16px;font-size:16px"><div class="amount-grid">'+[500,1000,2500,5000].map(v=>'<div class="amount-btn" onclick="document.getElementById(\'wd-amt\').value='+v+'">'+v+' ₽</div>').join('')+'</div><button class="btn btn-primary btn-full" style="margin-top:16px;padding:16px" onclick="nextWithdraw()">Далее</button>';
-  }else if(_runtime.wdStep===2){
-    const banks=[{id:'sber',n:'Сбербанк',c:'#0FAF4F',l:'С'},{id:'tinkoff',n:'Тинькофф',c:'#FFDD2D',l:'Т',tc:'#333'},{id:'alfa',n:'Альфа',c:'#EF3124',l:'А'},{id:'vtb',n:'ВТБ',c:'#0A2973',l:'В'},{id:'sbp',n:'СБП',c:'#5B57A2',l:'СБП'}];
-    content='<h3>Куда?</h3><div class="bank-grid">'+banks.map(b=>'<div class="bank-item '+(_runtime.wdBank===b.id?'on':'')+'" onclick="_runtime.wdBank=\''+b.id+'\';renderWithdrawModal()"><div class="bank-icon" style="background:'+b.c+';'+(b.tc?'color:'+b.tc+';':'')+'">'+b.l+'</div><span>'+b.n+'</span></div>').join('')+'</div><button class="btn btn-primary btn-full" style="margin-top:16px;padding:16px" onclick="nextWithdraw()">Далее</button><button class="btn btn-ghost btn-full" style="margin-top:8px;padding:16px" onclick="_runtime.wdStep=1;renderWithdrawModal()">Назад</button>';
-  }else{
-    const isCard=_runtime.wdBank!=='sbp';
-    content='<h3>'+(isCard?'Карта':'Телефон')+'</h3><input type="tel" id="wd-dest" placeholder="'+(isCard?'0000 0000 0000 0000':'+7 (999) 000-00-00')+'" style="margin-bottom:16px;padding:16px;font-size:16px;letter-spacing:1px"><button class="btn btn-primary btn-full" style="padding:16px" onclick="submitWithdraw()">Отправить</button><button class="btn btn-ghost btn-full" style="margin-top:8px;padding:16px" onclick="_runtime.wdStep=2;renderWithdrawModal()">Назад</button>';
+  const wd = _runtime.wd;
+  let body = '';
+  if (wd.step === 1) {
+    const countriesHtml = WITHDRAW_COUNTRIES.map(c =>
+      `<div class="bank-item ${wd.country===c.id?'on':''}" onclick="_runtime.wd.country='${c.id}';_runtime.wd.bank=null;renderWithdrawModal()" style="justify-content:center">
+        <span style="font-size:22px">${c.flag}</span><span>${c.name}</span>
+      </div>`).join('');
+    const country = WITHDRAW_COUNTRIES.find(c => c.id === wd.country);
+    const banksHtml = country ? country.banks.map(b =>
+      `<div class="bank-item ${wd.bank===b.id?'on':''}" onclick="_runtime.wd.bank='${b.id}';renderWithdrawModal()">
+        <div class="bank-icon" style="background:${b.color};${b.tc?'color:'+b.tc+';':''}">${b.letter}</div>
+        <span style="font-size:12px">${b.name}</span>
+      </div>`).join('') : '';
+    body = `<h3>Вывод · Шаг 1/4</h3>
+      <p style="font-size:13px;color:var(--text-2);margin-bottom:10px">Выберите страну</p>
+      <div class="bank-grid">${countriesHtml}</div>
+      ${country ? `<p style="font-size:13px;color:var(--text-2);margin:12px 0 8px">Выберите банк</p><div class="bank-grid">${banksHtml}</div>` : ''}
+      <button class="btn btn-primary btn-full" style="margin-top:14px" ${wd.bank?'':'disabled'} onclick="_runtime.wd.step=2;renderWithdrawModal()">Далее</button>`;
+  } else if (wd.step === 2) {
+    body = `<h3>Вывод · Шаг 2/4</h3>
+      <p style="font-size:13px;color:var(--text-2)">Доступно: <b>${fmt(currentUser.balance)}</b> · Минимум 500 ₽</p>
+      <input type="number" id="wd-amt" placeholder="Сумма" value="${wd.amount||''}" style="margin:10px 0;padding:16px;font-size:16px">
+      <div class="amount-grid">
+        ${[500,1000,2500,5000].map(v => `<div class="amount-btn" onclick="document.getElementById('wd-amt').value=${v}">${v} ₽</div>`).join('')}
+      </div>
+      <button class="btn btn-primary btn-full" style="margin-top:14px" onclick="wdNextFromAmount()">Далее</button>
+      <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="_runtime.wd.step=1;renderWithdrawModal()">Назад</button>`;
+  } else if (wd.step === 3) {
+    const country = WITHDRAW_COUNTRIES.find(c => c.id === wd.country);
+    const bank = country?.banks.find(b => b.id === wd.bank);
+    body = `<h3>Вывод · Шаг 3/4</h3>
+      <div style="font-size:12px;color:var(--text-2);margin-bottom:10px">${country?.flag} ${country?.name} · ${bank?.name}</div>
+      <div class="field"><label>Номер карты</label><input id="wd-dest" inputmode="numeric" placeholder="0000 0000 0000 0000" value="${esc(wd.dest||'')}"></div>
+      <button class="btn btn-primary btn-full" style="margin-top:14px" onclick="wdNextFromCard()">Далее</button>
+      <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="_runtime.wd.step=2;renderWithdrawModal()">Назад</button>`;
+  } else {
+    const country = WITHDRAW_COUNTRIES.find(c => c.id === wd.country);
+    const bank = country?.banks.find(b => b.id === wd.bank);
+    body = `<h3>Вывод · Шаг 4/4</h3>
+      <div style="background:var(--surface-2);border-radius:12px;padding:14px;margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>Сумма</span><b>${fmt(wd.amount)}</b></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>Страна</span><b>${country?.flag} ${country?.name}</b></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>Банк</span><b>${bank?.name}</b></div>
+        <div style="display:flex;justify-content:space-between"><span>Реквизиты</span><b>${esc(wd.dest)}</b></div>
+      </div>
+      <button class="btn btn-primary btn-full" id="wd-submit" onclick="submitWithdrawNew()">Подтвердить вывод</button>
+      <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="_runtime.wd.step=3;renderWithdrawModal()">Назад</button>`;
   }
-  openModal(content);
+  openModal(body);
 }
-function nextWithdraw(){
-  if(_runtime.wdStep===1){
-    const a=document.getElementById('wd-amt').value;
-    if(!a||a<500||a>currentUser.balance)return toast('Некорректная сумма','error');
-    _runtime.wdAmount=Number(a);_runtime.wdStep=2;
-  }else if(_runtime.wdStep===2){
-    if(!_runtime.wdBank)return toast('Выберите банк','error');
-    _runtime.wdStep=3;
-  }
+function wdNextFromAmount(){
+  const v = Number(document.getElementById('wd-amt').value);
+  if (!v || v < 500) return toast('Минимум 500 ₽','error');
+  if (v > Number(currentUser.balance)) return toast('Недостаточно средств','error');
+  _runtime.wd.amount = v;
+  _runtime.wd.step = 3;
   renderWithdrawModal();
 }
-async function submitWithdraw(){
-  const dest=document.getElementById('wd-dest').value;
-  if(!dest||dest.length<10)return toast('Некорректные реквизиты','error');
-  const btn=document.querySelector('button[onclick="submitWithdraw()"]');if(btn){btn.innerHTML='<div class="spinner"></div>';btn.disabled=true;}
-  try{
-    await apiRequest('/withdrawals','POST',{amount:_runtime.wdAmount,bank:_runtime.wdBank,card:dest});
+function wdNextFromCard(){
+  const v = document.getElementById('wd-dest').value.replace(/\s+/g,'').trim();
+  if (v.length < 10) return toast('Некорректный номер','error');
+  _runtime.wd.dest = v;
+  _runtime.wd.step = 4;
+  renderWithdrawModal();
+}
+async function submitWithdrawNew(){
+  const wd = _runtime.wd;
+  const btn = document.getElementById('wd-submit');
+  if (btn) { btn.innerHTML = '<div class="spinner"></div>'; btn.disabled = true; }
+  await new Promise(r => setTimeout(r, 1500));
+  try {
+    await apiRequest('/withdrawals', 'POST', {
+      amount: wd.amount, bank: wd.bank, country: wd.country, card: wd.dest
+    });
     closeModal();
-    toast('Заявка на вывод создана, ожидайте','success');
+    toast('Заявка на вывод отправлена','success');
     await syncData();
     render();
-  }
-  catch(e){
+  } catch(e) {
     toast(e.message,'error');
-    if(btn){btn.innerText='Отправить';btn.disabled=false;}
+    if (btn) { btn.innerText = 'Подтвердить вывод'; btn.disabled = false; }
   }
 }
+
 
 function openPromoModal(){
   openModal('<h3>'+I.tag+' Промокод</h3><p>Введите код для получения бонуса</p><input id="promo-inp" placeholder="ПРОМОКОД" style="text-align:center;font-size:16px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px"><button class="btn btn-primary btn-full" onclick="submitPromo()">Активировать</button>');
@@ -1193,8 +1307,117 @@ function renderSafetyContent(){
   return '<h3 style="display:flex;align-items:center;gap:8px">'+I.key+' Безопасность Flayer</h3><div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:14px">'+tabs.map(([k,l])=>'<button style="flex-shrink:0;padding:9px 14px;border-radius:999px;background:'+(tab===k?'var(--yellow)':'var(--surface-3)')+';font-size:12.5px;font-weight:700;color:'+(tab===k?'#111':'var(--text-2)')+'" onclick="switchSafetyTab(\''+k+'\')">'+l+'</button>').join('')+'</div><div>'+body+'</div><button class="btn btn-tg btn-full" style="margin-top:14px;background:#229ED9;color:#fff" onclick="window.open(\'https://t.me/flayer_tech\',\'_blank\',\'noopener\')">'+I.tg+' Поддержка @flayer_tech</button>';
 }
 function switchSafetyTab(t){_runtime.safetyTab=t;const el=document.getElementById('safety-modal');if(el)el.innerHTML=renderSafetyContent()}
-function openSupport(){apiRequest('/chats/support','POST').then(r=>go('chat/'+r.chatId)).catch(e=>toast(e.message,'error'))}
+async function openSupport(){
+  try {
+    const r = await apiRequest('/chats/support','POST');
+    await syncData();
+    go('chat/'+r.chatId);
+  } catch(e) { toast(e.message,'error'); }
+}
 
+async function reviewsScreen() {
+  if (!reviewsState.loaded) {
+    try {
+      const r = await apiRequest('/reviews?limit=100&offset=0');
+      reviewsState = { items: r.reviews || [], total: r.total || 0, avg: r.average || 0, loaded: true };
+    } catch(e) { reviewsState = { items: [], total: 0, avg: 0, loaded: true }; }
+  }
+  const stars = n => '★'.repeat(n) + '☆'.repeat(5-n);
+  const item = rv => `<div style="background:var(--surface);border-radius:14px;padding:12px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <b style="font-size:13px">Пользователь</b>
+        <span style="color:var(--yellow);font-size:13px;letter-spacing:1px">${stars(rv.rating)}</span>
+      </div>
+      <div style="font-size:13.5px;color:var(--text-2);line-height:1.5">${esc(rv.text)}</div>
+      <div style="font-size:11px;color:var(--text-3);margin-top:6px">${new Date(Number(rv.created_at)).toLocaleDateString('ru-RU')}</div>
+    </div>`;
+  let html = `<div style="background:var(--surface);border-radius:16px;padding:16px;margin-bottom:14px;text-align:center">
+      <div style="font-size:32px;font-weight:800;color:var(--yellow)">${(reviewsState.avg||0).toFixed(1)}</div>
+      <div style="font-size:12px;color:var(--text-2)">средняя оценка · ${reviewsState.total} отзывов</div>
+      <button class="btn btn-primary btn-full" style="margin-top:12px" onclick="openReviewModal()">Оставить отзыв</button>
+    </div>`;
+  html += reviewsState.items.map(item).join('') || '<div class="empty-mini">Пока нет отзывов</div>';
+  if (reviewsState.items.length < reviewsState.total) {
+    html += `<button class="btn btn-ghost btn-full" style="margin-top:10px" onclick="loadMoreReviews()">Показать ещё</button>`;
+  }
+  return html;
+}
+async function loadMoreReviews() {
+  if (reviewsState.items.length >= reviewsState.total) return;
+  try {
+    const r = await apiRequest('/reviews?limit=100&offset=' + reviewsState.items.length);
+    reviewsState.items = reviewsState.items.concat(r.reviews || []);
+    reviewsState.total = r.total;
+    reviewsState.avg = r.average;
+    renderView(getRoute());
+  } catch(e) { toast(e.message, 'error'); }
+}
+let reviewForm = { rating: 5, text: '' };
+function openReviewModal() { reviewForm = { rating: 5, text: '' }; renderReviewModal(); }
+function renderReviewModal() {
+  const stars = [1,2,3,4,5].map(n => `<button onclick="reviewForm.rating=${n};renderReviewModal()" style="font-size:32px;color:${n<=reviewForm.rating?'var(--yellow)':'var(--text-3)'};background:none;border:none;cursor:pointer">★</button>`).join('');
+  openModal(`<h3>Оставить отзыв</h3>
+    <div style="text-align:center;margin-bottom:12px">${stars}</div>
+    <textarea id="rv-text" placeholder="Расскажите о вашем опыте..." style="min-height:120px;margin-bottom:12px" oninput="reviewForm.text=this.value">${esc(reviewForm.text)}</textarea>
+    <button class="btn btn-primary btn-full" onclick="submitReview()">Отправить на модерацию</button>`);
+}
+async function submitReview() {
+  const text = reviewForm.text.trim();
+  if (text.length < 5) return toast('Слишком короткий отзыв', 'error');
+  try {
+    await apiRequest('/reviews', 'POST', { rating: reviewForm.rating, text });
+    closeModal();
+    toast('Отзыв отправлен на модерацию', 'success');
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+// ==== админ: модерация отзывов ====
+async function adminReviewsScreen() {
+  const tab = _runtime.reviewTab || 'pending';
+  let list = [];
+  try { list = await apiRequest('/admin/reviews?status=' + tab); } catch(e) { list = []; }
+  const stars = n => '★'.repeat(n) + '☆'.repeat(5-n);
+  let h = `<div class="tabs">
+    <button class="tab-item ${tab==='pending'?'on':''}" onclick="_runtime.reviewTab='pending';render()">На модерации</button>
+    <button class="tab-item ${tab==='approved'?'on':''}" onclick="_runtime.reviewTab='approved';render()">Опубликованные</button>
+  </div>
+  <button class="btn btn-primary btn-full" style="margin-bottom:12px" onclick="adminAddReviewModal()">+ Добавить отзыв</button>`;
+  if (!list.length) h += '<div class="empty-mini">Нет отзывов</div>';
+  else h += list.map(rv => `<div style="background:var(--surface);border-radius:12px;padding:12px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="color:var(--yellow)">${stars(rv.rating)}</span>
+        <span style="font-size:11px;color:var(--text-3)">${new Date(Number(rv.created_at)).toLocaleDateString('ru-RU')}</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-2);margin-bottom:8px">${esc(rv.text)}</div>
+      ${tab==='pending'
+        ? `<div style="display:flex;gap:6px">
+            <button class="btn btn-sm btn-primary" style="flex:1" onclick="adminApproveReview('${rv.id}')">Одобрить</button>
+            <button class="btn btn-sm btn-ghost" style="flex:1;color:var(--red)" onclick="adminRejectReview('${rv.id}')">Отклонить</button>
+          </div>`
+        : `<button class="btn btn-sm btn-ghost" style="color:var(--red)" onclick="adminDeleteReview('${rv.id}')">Удалить</button>`}
+    </div>`).join('');
+  return h;
+}
+async function adminApproveReview(id) { try { await apiRequest('/admin/reviews/'+id+'/approve','POST'); toast('Одобрено'); render(); } catch(e){ toast(e.message,'error'); } }
+async function adminRejectReview(id) { try { await apiRequest('/admin/reviews/'+id+'/reject','POST'); toast('Отклонено'); render(); } catch(e){ toast(e.message,'error'); } }
+async function adminDeleteReview(id) { if(!confirm('Удалить отзыв?')) return; try { await apiRequest('/admin/reviews/'+id,'DELETE'); toast('Удалено'); render(); } catch(e){ toast(e.message,'error'); } }
+function adminAddReviewModal() {
+  openModal(`<h3>Добавить отзыв</h3>
+    <div class="field" style="margin-bottom:10px"><label>Оценка</label>
+      <select id="arv-rating"><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select>
+    </div>
+    <div class="field" style="margin-bottom:10px"><label>Текст</label>
+      <textarea id="arv-text" placeholder="Текст отзыва..." style="min-height:100px"></textarea>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="adminAddReviewSubmit()">Добавить</button>`);
+}
+async function adminAddReviewSubmit() {
+  const rating = Number(document.getElementById('arv-rating').value);
+  const text = document.getElementById('arv-text').value.trim();
+  if (text.length < 5) return toast('Текст короткий', 'error');
+  try { await apiRequest('/admin/reviews', 'POST', { rating, text }); closeModal(); toast('Добавлен', 'success'); render(); }
+  catch(e){ toast(e.message,'error'); }
+}
 // ================= АДМИНКА =================
 function adminDispatcher(sub,id){
   if(!currentUser||currentUser.role!=='admin')return '<div class="empty"><h3>Доступ</h3></div>';
@@ -1205,6 +1428,7 @@ function adminDispatcher(sub,id){
   if(sub==='finance')return adminFinanceScreen();
   if(sub==='disputes')return adminDisputesScreen();
   if(sub==='settings')return adminSettingsScreen();
+  if(sub==='reviews')return adminReviewsScreen();
   return '<div class="empty"><h3>Раздел не найден</h3></div>';
 }
 function adminScreen(){
@@ -1226,6 +1450,7 @@ function adminScreen(){
     <div class="admin-menu-item" onclick="go('admin/disputes')"><div class="ico">${I.scale}</div><div class="info">Споры</div><div class="val">${adminDisputesList.length}</div></div>
     <div class="admin-menu-item" onclick="go('admin/settings')"><div class="ico">${I.set}</div><div class="info">Настройки</div><div class="val"></div></div>
     <div class="admin-menu-item" onclick="adminPromoModal()"><div class="ico">🎁</div><div class="info">Промокоды</div></div>
+    <div class="admin-menu-item" onclick="go('admin/reviews')"><div class="ico">${I.star}</div><div class="info">Отзывы</div><div class="val">${adminDashboard.reviewsPending||0}</div></div>
   </div>
   `;
 }
@@ -1343,11 +1568,12 @@ async function adminSaveCard(){const c=document.getElementById('adm-card').value
 async function adminBroadcast(){const t=document.getElementById('adm-bc-title').value;const x=document.getElementById('adm-bc-text').value;if(!t||!x)return toast('Заполните поля','error');try{await apiRequest('/admin/broadcast','POST',{title:t,text:x});toast('Отправлено');render()}catch(e){toast(e.message,'error')}}
 
 // ================= ЛОГИКА ПРОДАЖИ (8 ШАГОВ) =================
-let sellForm = { step: 1, game: '', category: '', image: null, title: '', desc: '', chars: {}, dataType: 'login', login: '', password: '', supercellId: '', price: '', agree: false };
-
+let sellForm = { step: 1, game: '', category: '', image: null, title: '', desc: '', chars: {}, ff: { level:'', rank:'', binding:'Google Play' }, dataType: 'login', login: '', password: '', supercellId: '', price: '', agree: false };
+  
 function getSellSteps() {
   let steps = ['game', 'category', 'photo', 'desc'];
   if (sellForm.game === 'coc' && sellForm.category === 'accounts') steps.push('chars', 'data');
+  if (sellForm.game === 'freefire' && sellForm.category === 'accounts') steps.push('ff_account');
   steps.push('price', 'publish');
   return steps;
 }
@@ -1364,6 +1590,7 @@ function sellScreen(){
   if(currentStepName === 'desc') title = 'Описание';
   if(currentStepName === 'chars') title = 'Характеристики';
   if(currentStepName === 'data') title = 'Данные';
+  if(currentStepName === 'ff_account') title = 'Данные аккаунта';
   if(currentStepName === 'price') title = 'Цена';
   if(currentStepName === 'publish') title = 'Готово';
 
@@ -1376,26 +1603,33 @@ function sellScreen(){
         <div class="left"><div class="emj" style="background:#2b3a4a;color:#fff;font-size:11px">COC</div><div class="tx"><b>Clash of Clans</b><span>Аккаунты</span></div></div>
         <div class="radio-ic ${sellForm.game==='coc'?'on':''}"></div>
       </div>
+            <div class="option-item ${sellForm.game==='freefire'?'active':''}" onclick="setSellField('game','freefire')">
+        <div class="left"><div class="emj" style="background:#FF6B00;color:#fff;font-size:11px">FF</div><div class="tx"><b>Free Fire</b><span>Алмазы, аккаунты, буст</span></div></div>
+        <div class="radio-ic ${sellForm.game==='freefire'?'on':''}"></div>
+      </div>
       <div class="option-item ${sellForm.game==='other'?'active':''}" onclick="setSellField('game','other')">
         <div class="left"><div class="emj">...</div><div class="tx"><b>Другое</b></div></div>
         <div class="radio-ic ${sellForm.game==='other'?'on':''}"></div>
       </div>`;
   }
 
-  if(currentStepName === 'category') {
-    const cats = [
-      {id:'accounts', name:'Аккаунты', short:'АК'}, {id:'clans', name:'Кланы', short:'КЛ'},
-      {id:'gold', name:'Голд пасс', short:'ЗО'}, {id:'gems', name:'Гемы', short:'ГЕ'},
-      {id:'services', name:'Услуги', short:'УС'}, {id:'other', name:'Другое', short:'ДР'}
-    ];
-    content = `<h2 style="font-size:20px; font-weight:800; margin-bottom:20px;">Категория</h2>` + 
-    cats.map(c => `
-      <div class="option-item ${sellForm.category===c.id?'active':''}" onclick="setSellField('category','${c.id}')">
-        <div class="left"><div class="emj">${c.short}</div><div class="tx"><b>${c.name}</b></div></div>
-        <div class="radio-ic ${sellForm.category===c.id?'on':''}"></div>
-      </div>
-    `).join('');
-  }
+    if(currentStepName === 'category') {
+    const cats = sellForm.game === 'freefire'
+      ? [
+          {id:'diamonds', name:'Алмазы', short:'АЛ'},
+          {id:'accounts', name:'Аккаунты', short:'АК'},
+          {id:'vouchers', name:'Ваучеры', short:'ВА'},
+          {id:'rent', name:'Аренда', short:'АР'},
+          {id:'services', name:'Услуги', short:'УС'},
+          {id:'other', name:'Другое', short:'ДР'},
+          {id:'pass', name:'Пропуск акции', short:'ПА'},
+          {id:'boost', name:'Буст', short:'БС'}
+        ]
+      : [
+          {id:'accounts', name:'Аккаунты', short:'АК'}, {id:'clans', name:'Кланы', short:'КЛ'},
+          {id:'gold', name:'Голд пасс', short:'ЗО'}, {id:'gems', name:'Гемы', short:'ГЕ'},
+          {id:'services', name:'Услуги', short:'УС'}, {id:'other', name:'Другое', short:'ДР'}
+        ];
 
   if(currentStepName === 'photo') {
     content = `
@@ -1460,6 +1694,29 @@ function sellScreen(){
       `}
     `;
   }
+
+  if(currentStepName === 'ff_account') {
+    const f = sellForm.ff || { level:'', rank:'', binding:'Google Play' };
+    content = `
+      <h2 style="font-size:20px; font-weight:800; margin-bottom:20px;">Данные аккаунта</h2>
+      <div class="grid" style="gap:12px; margin-bottom:16px">
+        <div class="field"><label>Уровень</label><input value="${esc(f.level)}" oninput="sellForm.ff.level=this.value" placeholder="1-80"></div>
+        <div class="field"><label>Ранг</label><input value="${esc(f.rank)}" oninput="sellForm.ff.rank=this.value" placeholder="Бронза / Герой"></div>
+      </div>
+      <div class="field">
+        <label>Основная привязка</label>
+        <select onchange="sellForm.ff.binding=this.value">
+          <option value="Google Play" ${f.binding==='Google Play'?'selected':''}>Google Play</option>
+          <option value="Facebook" ${f.binding==='Facebook'?'selected':''}>Facebook</option>
+          <option value="VK" ${f.binding==='VK'?'selected':''}>VK</option>
+          <option value="Apple ID" ${f.binding==='Apple ID'?'selected':''}>Apple ID</option>
+          <option value="Email" ${f.binding==='Email'?'selected':''}>Email</option>
+        </select>
+      </div>
+    `;
+  }
+
+  
 
   if(currentStepName === 'price') {
     content = `
@@ -1554,11 +1811,12 @@ function handleSellImage(e){
 async function submitProduct(){
   const btn = document.getElementById('btn-next-step');
   if(btn){ btn.innerHTML = '<div class="spinner"></div>'; btn.disabled = true; }
-  const gameData = { chars: sellForm.chars, dataType: sellForm.dataType, login: sellForm.login, password: sellForm.password, supercellId: sellForm.supercellId };
+  const gameData = { chars: sellForm.chars, ff: sellForm.ff, dataType: sellForm.dataType, login: sellForm.login, password: sellForm.password, supercellId: sellForm.supercellId };
   try {
     const res = await apiRequest('/products', 'POST', {
       title: sellForm.title, price: Number(sellForm.price), description: sellForm.desc, image: sellForm.image, game: sellForm.game, category: sellForm.category, game_data: gameData
     });
+        sellForm = { step: 1, game: '', category: '', image: null, title: '', desc: '', chars: {}, ff: { level:'', rank:'', binding:'Google Play' }, dataType: 'login', login: '', password: '', supercellId: '', price: '', agree: false };
     sellForm = { step: 1, game: '', category: '', image: null, title: '', desc: '', chars: {}, dataType: 'login', login: '', password: '', supercellId: '', price: '', agree: false };
     toast('Товар создан! ID: #' + res.code, 'success');
     await syncData();
@@ -1581,6 +1839,7 @@ async function submitProduct(){
   if(r.path==='product') return productScreen(r.params[0]);
   if(r.path==='order') return orderScreen(r.params[0]);
   if(r.path==='seller') return sellerScreen(r.params[0]);
+  if(r.path==='reviews') return reviewsScreen();
   if(r.path==='admin') return adminDispatcher(r.params[0]||'', r.params[1]);
   return '<div class="empty"><h3>404</h3></div>';
 }
